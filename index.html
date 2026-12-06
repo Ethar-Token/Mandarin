@@ -30,11 +30,301 @@ main{padding:8px 16px 48px}
 .spk{font-size:1.1rem;opacity:.7}
 .hide-en .row:not(.show) .en,.hide-py .row:not(.show) .py{filter:blur(7px)}
 #empty{padding:32px 8px;color:var(--muted);text-align:center}
+
+
+/* ===== COURSE SIDEBAR ===== */
+
+.header-top{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.menu-toggle{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel);
+  color:var(--ink);
+  font-size:22px;
+  cursor:pointer;
+}
+
+.menu-toggle:hover{background:var(--hi)}
+
+#sidebar-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9;
+  background:rgba(20,10,35,.48);
+  opacity:0;
+  visibility:hidden;
+  transition:.25s;
+}
+
+#sidebar{
+  position:fixed;
+  z-index:10;
+  top:0;
+  bottom:0;
+  left:0;
+  width:min(310px,85vw);
+  padding:22px 16px;
+  background:var(--panel);
+  border-right:1px solid var(--line);
+  overflow-y:auto;
+  transform:translateX(-105%);
+  transition:transform .28s ease;
+  box-shadow:8px 0 35px rgba(40,20,70,.12);
+}
+
+body.menu-open #sidebar{
+  transform:translateX(0);
+}
+
+body.menu-open #sidebar-overlay{
+  opacity:1;
+  visibility:visible;
+}
+
+.sidebar-brand{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--line);
+}
+
+.sidebar-brand h2{
+  margin:0;
+  font:700 1.25rem Georgia,serif;
+}
+
+.sidebar-brand p{
+  margin:4px 0 0;
+  font-size:.78rem;
+  color:var(--muted);
+}
+
+.sidebar-close{
+  border:0;
+  background:none;
+  color:var(--muted);
+  font-size:24px;
+  cursor:pointer;
+}
+
+.sidebar-label{
+  margin:22px 10px 9px;
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:var(--muted);
+}
+
+.sidebar-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:12px 11px;
+  margin:3px 0;
+  border:0;
+  border-radius:11px;
+  background:transparent;
+  color:var(--ink);
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+
+.sidebar-link:hover{
+  background:var(--hi);
+}
+
+.sidebar-link.active{
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-weight:700;
+}
+
+.sidebar-icon{
+  width:27px;
+  text-align:center;
+  font-size:19px;
+}
+
+.sidebar-link small{
+  display:block;
+  margin-top:2px;
+  font-size:.73rem;
+  opacity:.75;
+  font-weight:400;
+}
+
+/* ===== COURSE CONTENT ===== */
+
+#courseView{
+  padding:18px 0 40px;
+}
+
+.lesson-kicker{
+  color:var(--accent);
+  font-size:.75rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+
+.lesson-title{
+  margin:7px 0;
+  font:700 2rem/1.15 Georgia,serif;
+}
+
+.lesson-intro{
+  color:var(--muted);
+  margin:8px 0 22px;
+  line-height:1.7;
+}
+
+.lesson-card{
+  padding:18px;
+  margin:14px 0;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:17px;
+}
+
+.lesson-card h3{
+  margin:0 0 10px;
+  font-size:1.05rem;
+}
+
+.lesson-card p{
+  line-height:1.7;
+}
+
+.lesson-example{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.lesson-example:last-child{border-bottom:0}
+
+.example-info{flex:1;min-width:0}
+
+.example-pinyin{
+  display:block;
+  font-weight:700;
+  color:var(--accent);
+  font-size:1.05rem;
+}
+
+.example-meaning{
+  color:var(--muted);
+  font-size:.85rem;
+}
+
+.example-chinese{
+  display:block;
+  font-size:1.25rem;
+  margin-top:3px;
+}
+
+.example-play{
+  border:0;
+  border-radius:10px;
+  width:40px;
+  height:40px;
+  background:var(--hi);
+  color:var(--ink);
+  cursor:pointer;
+  font-size:18px;
+}
+
+.tone-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:14px;
+}
+
+.tone-box{
+  padding:15px 12px;
+  border-radius:14px;
+  background:var(--hi);
+}
+
+.tone-number{
+  font-size:.75rem;
+  color:var(--muted);
+  font-weight:800;
+}
+
+.tone-pinyin{
+  display:block;
+  font-size:2rem;
+  font-weight:800;
+  margin:5px 0;
+}
+
+.tone-description{
+  font-size:.83rem;
+  color:var(--muted);
+}
+
+.lesson-note{
+  padding:14px;
+  border-left:4px solid var(--accent);
+  background:var(--hi);
+  border-radius:8px;
+  margin:15px 0;
+  line-height:1.7;
+}
+
+.lesson-action{
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:12px;
+  background:var(--accent);
+  color:white;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:12px;
+}
+
+.lesson-action:hover{opacity:.9}
+
+.course-mode #q,
+.course-mode .opts{
+  display:none;
+}
+
+@media(min-width:900px){
+  #courseView{padding-top:26px}
+  .lesson-title{font-size:2.3rem}
+}
+
+  
 </style>
 </head>
 <body>
+  
 <header><div class="wrap">
-  <h1>Chinese practice</h1>
+  <div class="header-top">
+    <button class="menu-toggle" id="menuToggle"
+      aria-label="Open course menu">☰</button>
+    <h1>Mandarin with Me</h1>
+  </div>
+  
   <p id="status">Loading words…</p>
   <input id="q" type="search" placeholder="Search a word, pinyin or English" aria-label="Search">
   <div class="opts">
@@ -43,9 +333,71 @@ main{padding:8px 16px 48px}
     <label class="opt"><input type="checkbox" id="hpy"> Hide pinyin</label>
   </div>
   <p id="warn" hidden>No Chinese voice found on this device. Install one in your phone's text-to-speech settings (Mandarin, zh-CN), then reload.</p>
+
 </div></header>
+
+<!-- SIDEBAR -->
+<div id="sidebar-overlay"></div>
+
+<aside id="sidebar" aria-label="Course navigation">
+  <div class="sidebar-brand">
+    <div>
+      <h2>Mandarin with Me</h2>
+      <p>Your little Mandarin classroom 💜</p>
+    </div>
+    <button class="sidebar-close" id="sidebarClose"
+      aria-label="Close menu">×</button>
+  </div>
+
+  <div class="sidebar-label">LEARN MANDARIN</div>
+
+  <button class="sidebar-link" data-lesson="start">
+    <span class="sidebar-icon">🏠</span>
+    <span>Getting started<small>Your learning journey</small></span>
+  </button>
+
+  <button class="sidebar-link" data-lesson="pinyin">
+    <span class="sidebar-icon">🔤</span>
+    <span>Pinyin<small>Initials and finals</small></span>
+  </button>
+
+  <button class="sidebar-link" data-lesson="tones">
+    <span class="sidebar-icon">🎵</span>
+    <span>The four tones<small>Master pronunciation</small></span>
+  </button>
+
+  <button class="sidebar-link" data-lesson="changes">
+    <span class="sidebar-icon">🔄</span>
+    <span>Tone changes<small>Sandhi and natural speech</small></span>
+  </button>
+
+  <button class="sidebar-link" data-lesson="numbers">
+    <span class="sidebar-icon">🔢</span>
+    <span>Numbers<small>Counting in Mandarin</small></span>
+  </button>
+
+  <button class="sidebar-link" data-lesson="greetings">
+    <span class="sidebar-icon">💬</span>
+    <span>Greetings<small>Everyday conversations</small></span>
+  </button>
+
+  <button class="sidebar-link" data-lesson="sentences">
+    <span class="sidebar-icon">✍️</span>
+    <span>Building sentences<small>Speak for yourself</small></span>
+  </button>
+
+  <div class="sidebar-label">YOUR PRACTICE</div>
+
+  <button class="sidebar-link" data-lesson="vocabulary">
+    <span class="sidebar-icon">📚</span>
+    <span>My vocabulary<small>Words from Google Sheets</small></span>
+  </button>
+</aside>
+
 <main><div class="wrap">
+  <div id="courseView" hidden></div>
   <div id="list"></div>
+
   <p id="empty" hidden>No words match your search.</p>
 </div></main>
 
@@ -141,10 +493,485 @@ function speak(text, btn){
   speechSynthesis.speak(u);
 }
 
+
+// ==========================================
+// MANDARIN COURSE: INDEPENDENT LESSONS
+// ==========================================
+
+const lessons = {
+
+start: `
+  <div class="lesson-kicker">WELCOME · LESSON 01</div>
+  <h2 class="lesson-title">Your Mandarin journey starts here 💜</h2>
+  <p class="lesson-intro">
+    Mandarin is spoken by millions of people around the world.
+    We'll learn it step by step, starting with sounds, pronunciation
+    and tones before building vocabulary and sentences.
+  </p>
+
+  <div class="lesson-card">
+    <h3>How our course works</h3>
+    <p>We will follow this order:</p>
+    <p>01. Understand Pinyin and how to read it.</p>
+    <p>02. Learn the four tones.</p>
+    <p>03. Understand how tones change in speech.</p>
+    <p>04. Learn numbers and counting.</p>
+    <p>05. Build everyday vocabulary.</p>
+    <p>06. Learn to construct sentences and conversations.</p>
+  </div>
+
+  <div class="lesson-note">
+    <strong>Our golden rule:</strong> Don't memorise words
+    without understanding how to pronounce them.
+    Pronunciation is part of learning Mandarin, not an extra.
+  </div>
+
+  <button class="lesson-action" data-go="pinyin">
+    Start with Pinyin →
+  </button>
+`,
+
+pinyin: `
+  <div class="lesson-kicker">FOUNDATION · LESSON 02</div>
+  <h2 class="lesson-title">Understanding Pinyin</h2>
+  <p class="lesson-intro">
+    Pinyin is the system that uses Roman letters to show
+    us how Chinese words are pronounced.
+    It is our pronunciation guide.
+  </p>
+
+  <div class="lesson-card">
+    <h3>Three things to understand</h3>
+    <p><strong>Initials:</strong> The consonant sound at the beginning.</p>
+    <p><strong>Finals:</strong> The vowel or vowel combination that follows.</p>
+    <p><strong>Tones:</strong> The pitch pattern used when saying a syllable.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Some important Pinyin sounds</h3>
+    <p><strong>q</strong> — an aspirated sound made with the tongue
+    positioned further forward than English "ch".</p>
+    <p><strong>x</strong> — a soft hissing sound, made with the
+    tongue close to the roof of the mouth.</p>
+    <p><strong>zh</strong> — a curled-tongue sound, different from z.</p>
+    <p><strong>sh</strong> — similar to English sh, but with the
+    tongue curled further back.</p>
+    <p><strong>c</strong> — an aspirated ts sound.</p>
+    <p><strong>z</strong> — an unaspirated ts sound.</p>
+  </div>
+
+  <div class="lesson-note">
+    Remember: Pinyin letters don't always sound like their
+    English equivalents. We will learn their actual Mandarin
+    pronunciation rather than simply reading English sounds.
+  </div>
+
+  <button class="lesson-action" data-go="tones">
+    Learn the four tones →
+  </button>
+`,
+
+tones: `
+  <div class="lesson-kicker">PRONUNCIATION · LESSON 03</div>
+  <h2 class="lesson-title">The four Mandarin tones 🎵</h2>
+  <p class="lesson-intro">
+    Mandarin has four main tones and a neutral tone.
+    The same syllable can mean completely different things
+    depending on its tone.
+  </p>
+
+  <div class="lesson-card">
+    <h3>Meet the four tones</h3>
+    <div class="tone-grid">
+      <div class="tone-box">
+        <div class="tone-number">FIRST TONE · 1</div>
+        <span class="tone-pinyin">mā</span>
+        <div class="tone-description">High and level. Keep your voice steady.</div>
+        <div>妈 · mother</div>
+      </div>
+      <div class="tone-box">
+        <div class="tone-number">SECOND TONE · 2</div>
+        <span class="tone-pinyin">má</span>
+        <div class="tone-description">Rising. Your voice moves upwards.</div>
+        <div>麻 · hemp</div>
+      </div>
+      <div class="tone-box">
+        <div class="tone-number">THIRD TONE · 3</div>
+        <span class="tone-pinyin">mǎ</span>
+        <div class="tone-description">Low dipping tone. Learn its natural low pronunciation too.</div>
+        <div>马 · horse</div>
+      </div>
+      <div class="tone-box">
+        <div class="tone-number">FOURTH TONE · 4</div>
+        <span class="tone-pinyin">mà</span>
+        <div class="tone-description">Sharp falling tone. Start high and drop.</div>
+        <div>骂 · scold</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>The neutral tone</h3>
+    <p>
+      It has no tone mark. It is usually shorter and lighter,
+      and its pitch depends on the surrounding syllables.
+    </p>
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">ma</span>
+        <span class="example-chinese">吗</span>
+        <span class="example-meaning">Question particle</span>
+      </div>
+      <button class="example-play" data-speak="吗">🔊</button>
+    </div>
+  </div>
+
+  <div class="lesson-note">
+    <strong>Practice tip:</strong> Listen to each tone,
+    then imitate it. Don't just memorise the accent marks.
+    The pitch movement is what matters.
+  </div>
+
+  <button class="lesson-action" data-go="changes">
+    Learn how tones change →
+  </button>
+`,
+
+changes: `
+  <div class="lesson-kicker">PRONUNCIATION · LESSON 04</div>
+  <h2 class="lesson-title">Tone changes</h2>
+  <p class="lesson-intro">
+    Mandarin tones can change in natural speech.
+    This is called tone sandhi.
+  </p>
+
+  <div class="lesson-card">
+    <h3>1. Third tone + third tone</h3>
+    <p>
+      When two third-tone syllables come together,
+      the first is generally pronounced as a second tone.
+    </p>
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">nǐ hǎo → ní hǎo</span>
+        <span class="example-chinese">你好</span>
+        <span class="example-meaning">Hello</span>
+      </div>
+      <button class="example-play" data-speak="你好">🔊</button>
+    </div>
+    <p>Notice: The written Pinyin remains nǐ hǎo,
+    even though the first syllable sounds like ní.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>2. The word 不 (bù)</h3>
+    <p>
+      不 normally has the fourth tone. Before another
+      fourth-tone syllable, it changes to the second tone.
+    </p>
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">bú yào</span>
+        <span class="example-chinese">不要</span>
+        <span class="example-meaning">Don't want / Don't</span>
+      </div>
+      <button class="example-play" data-speak="不要">🔊</button>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>3. The word 一 (yī)</h3>
+    <p>
+      一 changes depending on the tone that follows:
+      it is generally yí before a fourth tone and
+      yì before first, second or third tones.
+      When counting or used in certain fixed expressions,
+      it retains its first tone.
+    </p>
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">yí gè</span>
+        <span class="example-chinese">一个</span>
+        <span class="example-meaning">One (classifier phrase)</span>
+      </div>
+      <button class="example-play" data-speak="一个">🔊</button>
+    </div>
+  </div>
+
+  <button class="lesson-action" data-go="numbers">
+    Let's learn numbers →
+  </button>
+`,
+
+numbers: `
+  <div class="lesson-kicker">VOCABULARY · LESSON 05</div>
+  <h2 class="lesson-title">Numbers in Mandarin 🔢</h2>
+  <p class="lesson-intro">
+    Let's start counting. Tap any number to hear its
+    Mandarin pronunciation.
+  </p>
+
+  <div class="lesson-card">
+    <h3>Numbers 0–10</h3>
+    <div id="numberList"></div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>How to count beyond ten</h3>
+    <p><strong>十 (shí)</strong> means ten.</p>
+    <p><strong>二十 (èr shí)</strong> means twenty.</p>
+    <p><strong>三十 (sān shí)</strong> means thirty.</p>
+    <p><strong>四十 (sì shí)</strong> means forty.</p>
+    <p><strong>五十 (wǔ shí)</strong> means fifty.</p>
+    <p><strong>一百 (yì bǎi)</strong> means one hundred.</p>
+  </div>
+
+  <div class="lesson-note">
+    The pattern is wonderfully logical:
+    21 is 二十一 (èr shí yī), literally two-ten-one.
+    35 is 三十五 (sān shí wǔ).
+  </div>
+
+  <button class="lesson-action" data-go="greetings">
+    Continue to greetings →
+  </button>
+`,
+
+greetings: `
+  <div class="lesson-kicker">CONVERSATION · LESSON 06</div>
+  <h2 class="lesson-title">Everyday greetings</h2>
+  <p class="lesson-intro">
+    Now let's use what we have learnt in actual conversations.
+  </p>
+
+  <div class="lesson-card">
+    <h3>Essential expressions</h3>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">nǐ hǎo</span>
+        <span class="example-chinese">你好</span>
+        <span class="example-meaning">Hello</span>
+      </div>
+      <button class="example-play" data-speak="你好">🔊</button>
+    </div>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">zài jiàn</span>
+        <span class="example-chinese">再见</span>
+        <span class="example-meaning">Goodbye</span>
+      </div>
+      <button class="example-play" data-speak="再见">🔊</button>
+    </div>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">xièxie</span>
+        <span class="example-chinese">谢谢</span>
+        <span class="example-meaning">Thank you</span>
+      </div>
+      <button class="example-play" data-speak="谢谢">🔊</button>
+    </div>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">bú kèqi</span>
+        <span class="example-chinese">不客气</span>
+        <span class="example-meaning">You're welcome</span>
+      </div>
+      <button class="example-play" data-speak="不客气">🔊</button>
+    </div>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">zǎo shang hǎo</span>
+        <span class="example-chinese">早上好</span>
+        <span class="example-meaning">Good morning</span>
+      </div>
+      <button class="example-play" data-speak="早上好">🔊</button>
+    </div>
+  </div>
+
+  <button class="lesson-action" data-go="sentences">
+    Build your first sentences →
+  </button>
+`,
+
+sentences: `
+  <div class="lesson-kicker">SPEAKING · LESSON 07</div>
+  <h2 class="lesson-title">Build your own sentences</h2>
+  <p class="lesson-intro">
+    It's time to move beyond memorising individual words.
+    Let's put them together.
+  </p>
+
+  <div class="lesson-card">
+    <h3>Introduce yourself</h3>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">wǒ jiào ...</span>
+        <span class="example-chinese">我叫...</span>
+        <span class="example-meaning">My name is ...</span>
+      </div>
+      <button class="example-play" data-speak="我叫">🔊</button>
+    </div>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">wǒ shì ...</span>
+        <span class="example-chinese">我是...</span>
+        <span class="example-meaning">I am ...</span>
+      </div>
+      <button class="example-play" data-speak="我是">🔊</button>
+    </div>
+
+    <div class="lesson-example">
+      <div class="example-info">
+        <span class="example-pinyin">wǒ ài nǐ</span>
+        <span class="example-chinese">我爱你</span>
+        <span class="example-meaning">I love you</span>
+      </div>
+      <button class="example-play" data-speak="我爱你">🔊</button>
+    </div>
+  </div>
+
+  <div class="lesson-note">
+    Mandarin sentence structure is often subject + verb + object,
+    just like English. For example:
+    Wǒ ài nǐ = I love you.
+  </div>
+
+  <button class="lesson-action" data-go="vocabulary">
+    Explore your vocabulary →
+  </button>
+`
+};
+
+// Numbers are independent of the Google Sheet.
+const numbers = [
+  ["零","líng","Zero"],
+  ["一","yī","One"],
+  ["二","èr","Two"],
+  ["三","sān","Three"],
+  ["四","sì","Four"],
+  ["五","wǔ","Five"],
+  ["六","liù","Six"],
+  ["七","qī","Seven"],
+  ["八","bā","Eight"],
+  ["九","jiǔ","Nine"],
+  ["十","shí","Ten"]
+];
+
+function openLesson(id){
+  document.querySelectorAll(".sidebar-link").forEach(b => {
+    b.classList.toggle("active", b.dataset.lesson === id);
+  });
+
+  document.body.classList.remove("menu-open");
+
+  const courseView = $("courseView");
+
+  if(id === "vocabulary"){
+    document.body.classList.remove("course-mode");
+    courseView.hidden = true;
+    $("list").hidden = false;
+    statusEl.textContent = `${words.length} vocabulary words. Tap a word to hear it.`;
+    render();
+    return;
+  }
+
+  const content = lessons[id];
+  if(!content) return;
+
+  document.body.classList.add("course-mode");
+  $("list").hidden = true;
+  empty.hidden = true;
+  courseView.hidden = false;
+  courseView.innerHTML = content;
+
+  const titles = {
+    start:"Getting started",
+    pinyin:"Pinyin",
+    tones:"The four tones",
+    changes:"Tone changes",
+    numbers:"Numbers",
+    greetings:"Greetings",
+    sentences:"Building sentences"
+  };
+
+  statusEl.textContent = titles[id] + " · Mandarin with Me";
+
+  if(id === "numbers"){
+    const numberList = $("numberList");
+    numbers.forEach(([zh,py,en]) => {
+      const item = document.createElement("div");
+      item.className = "lesson-example";
+      item.innerHTML = `
+        <div class="example-info">
+          <span class="example-pinyin"></span>
+          <span class="example-chinese"></span>
+          <span class="example-meaning"></span>
+        </div>
+        <button class="example-play" type="button">🔊</button>
+      `;
+      item.querySelector(".example-pinyin").textContent = py;
+      item.querySelector(".example-chinese").textContent = zh;
+      item.querySelector(".example-meaning").textContent = en;
+      item.querySelector("button").addEventListener("click", e => {
+        speak(zh,e.currentTarget);
+      });
+      numberList.appendChild(item);
+    });
+  }
+}
+
+// Sidebar navigation
+$("menuToggle").addEventListener("click", () => {
+  document.body.classList.add("menu-open");
+});
+
+$("sidebarClose").addEventListener("click", () => {
+  document.body.classList.remove("menu-open");
+});
+
+$("sidebar-overlay").addEventListener("click", () => {
+  document.body.classList.remove("menu-open");
+});
+
+document.querySelectorAll(".sidebar-link").forEach(button => {
+  button.addEventListener("click", () => {
+    openLesson(button.dataset.lesson);
+  });
+});
+
+// Lesson navigation and audio
+$("courseView").addEventListener("click", e => {
+  const next = e.target.closest("[data-go]");
+  if(next){
+    openLesson(next.dataset.go);
+    return;
+  }
+
+  const audio = e.target.closest("[data-speak]");
+  if(audio){
+    speak(audio.dataset.speak,audio);
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    document.body.classList.remove("menu-open");
+  }
+});
+
+
 $("q").addEventListener("input", render);
 $("hen").addEventListener("change", e => { document.body.classList.toggle("hide-en", e.target.checked); render() });
 $("hpy").addEventListener("change", e => { document.body.classList.toggle("hide-py", e.target.checked); render() });
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice) }
+document.querySelector('[data-lesson="vocabulary"]').classList.add("active");
 load();
 </script>
 </body>
