@@ -1,926 +1,151 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mandarin Chinese — 30 Day Course</title>
-
+<title>Chinese practice</title>
 <style>
-:root {
-  --purple: #7655c7;
-  --light: #f2edfb;
-  --background: #faf9fd;
-  --text: #282333;
-  --muted: #716c7b;
-  --border: #e7e0f1;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  line-height: 1.75;
-}
-
-header {
-  background: linear-gradient(135deg,#35245f,#7655c7);
-  color: white;
-  padding: 35px 20px;
-  text-align: center;
-}
-
-header h1 { margin: 0; font-size: 30px; }
-
-main {
-  max-width: 950px;
-  margin: auto;
-  padding: 20px;
-}
-
-section {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 20px;
-  margin: 20px 0;
-}
-
-h2 { color: var(--purple); }
-
-h3 { margin-top: 25px; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 15px 0;
-}
-
-th, td {
-  text-align: left;
-  padding: 11px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-th { background: var(--light); }
-
-.pinyin {
-  color: var(--purple);
-  font-weight: bold;
-  font-size: 19px;
-}
-
-.chinese {
-  font-size: 23px;
-  font-weight: bold;
-}
-
-.ipa {
-  font-family: Georgia, serif;
-  color: #27734e;
-}
-
-.note {
-  background: var(--light);
-  padding: 14px;
-  border-radius: 10px;
-  margin: 15px 0;
-}
-
-.exercise {
-  border-left: 4px solid var(--purple);
-  padding: 12px;
-  background: #faf8ff;
-  margin: 15px 0;
-}
-
-.small { color: var(--muted); font-size: 14px; }
-
-@media(max-width:600px) {
-  main { padding: 12px; }
-  section { padding: 13px; }
-  table { font-size: 13px; }
-  th, td { padding: 7px; }
-}
+:root{--bg:#efe6fb;--panel:#faf6ff;--ink:#3b1f66;--muted:#7a62a3;--accent:#8a5fd6;--accent-ink:#fff;--line:#d8c6f1;--hi:#e2d0fa}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1630;--panel:#2a1d40;--ink:#efe6fb;--muted:#b9a3dc;--accent:#a98aea;--accent-ink:#1f1630;--line:#43305f;--hi:#3a2a58}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.wrap{max-width:640px;margin:0 auto}
+h1{margin:0;font:700 1.5rem/1.2 Georgia,"Songti SC","Noto Serif SC",serif;letter-spacing:.01em}
+#status{margin:4px 0 10px;color:var(--muted);font-size:.85rem}
+#q{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit}
+#q:focus-visible,.opt input:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.9rem}
+.opt{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer}
+.opt input{accent-color:var(--accent);width:18px;height:18px}
+#warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--hi);font-size:.85rem}
+main{padding:8px 16px 48px}
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.row:hover{background:var(--hi)}
+.row.playing{background:var(--accent);color:var(--accent-ink)}
+.row.playing .py,.row.playing .en{color:var(--accent-ink)}
+.zh{font-size:1.6rem;min-width:3.2rem;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+.py{display:block;font-weight:600;color:var(--accent)}
+.en{display:block;color:var(--muted);font-size:.92rem}
+.spk{font-size:1.1rem;opacity:.7}
+.hide-en .row:not(.show) .en,.hide-py .row:not(.show) .py{filter:blur(7px)}
+#empty{padding:32px 8px;color:var(--muted);text-align:center}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h1>30 Days of Mandarin Chinese</h1>
-  <p>A complete beginner's journey</p>
-  <p>从零开始学中文</p>
-  <small>Cóng líng kāishǐ xué Zhōngwén</small>
-</header>
-
-<main>
-
-<section>
-<h2>PART 1: Understanding Pinyin</h2>
-
-<h3>1. Does Mandarin have an alphabet?</h3>
-
-<p>
-Mandarin does not have an alphabet like English.
-It uses Chinese characters called 汉字 (hànzì).
-</p>
-
-<p>
-To help people pronounce Chinese characters,
-China uses a Roman-letter spelling system called
-Hanyu Pinyin (汉语拼音).
-</p>
-
-<p>
-Pinyin uses familiar letters such as A, B, C,
-but their sounds do not always match English.
-</p>
-
-<div class="note">
-<strong>Example:</strong>
-
-<p class="chinese">你</p>
-<p class="pinyin">nǐ</p>
-<p>Meaning: You</p>
-
-<p>
-n = initial consonant<br>
-i = vowel final<br>
-ˇ = third tone
-</p>
-
-<p>
-The two sounds combine into one syllable.
-You do not say the English letter names N and I.
-</p>
-</div>
-
-<h3>2. The three parts of a syllable</h3>
-
-<table>
-<tr>
-<th>Part</th>
-<th>Chinese name</th>
-<th>Explanation</th>
-</tr>
-<tr>
-<td>Initial</td>
-<td>声母 (shēngmǔ)</td>
-<td>The consonant beginning.</td>
-</tr>
-<tr>
-<td>Final</td>
-<td>韵母 (yùnmǔ)</td>
-<td>The vowel or vowel combination.</td>
-</tr>
-<tr>
-<td>Tone</td>
-<td>声调 (shēngdiào)</td>
-<td>The pitch pattern of the syllable.</td>
-</tr>
-</table>
-
-<h3>3. The Pinyin initials</h3>
-
-<p>
-There are 21 commonly taught consonant initials.
-Learn them by their actual sounds, not English letter names.
-</p>
-
-<table>
-<tr>
-<th>Pinyin</th>
-<th>IPA</th>
-<th>How to produce the sound</th>
-</tr>
-
-<tr>
-<td class="pinyin">b</td>
-<td class="ipa">[p]</td>
-<td>
-Close both lips. Release them without a strong
-puff of air. It is unaspirated, not the English
-voiced B.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">p</td>
-<td class="ipa">[pʰ]</td>
-<td>
-Use the same lip position as b, but release
-with a strong puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">m</td>
-<td class="ipa">[m]</td>
-<td>
-Close both lips and allow air to pass through
-the nose. Similar to English M.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">f</td>
-<td class="ipa">[f]</td>
-<td>
-Place your upper front teeth lightly against
-your lower lip and push air through.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">d</td>
-<td class="ipa">[t]</td>
-<td>
-Touch the tongue tip to the ridge behind
-your upper teeth. Release with little air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">t</td>
-<td class="ipa">[tʰ]</td>
-<td>
-Use the same tongue position as d, but
-release with a noticeable puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">n</td>
-<td class="ipa">[n]</td>
-<td>
-Touch the tongue tip behind the upper teeth.
-Let air flow through your nose.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">l</td>
-<td class="ipa">[l]</td>
-<td>
-Touch the tongue tip behind the upper teeth.
-Let air flow around the sides of your tongue.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">g</td>
-<td class="ipa">[k]</td>
-<td>
-Raise the back of your tongue towards
-the soft palate. Release with little air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">k</td>
-<td class="ipa">[kʰ]</td>
-<td>
-Use the same position as g, but release
-with a strong puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">h</td>
-<td class="ipa">[x]</td>
-<td>
-Make friction at the back of your mouth,
-near the soft palate. It is rougher than
-ordinary English H.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">j</td>
-<td class="ipa">[tɕ]</td>
-<td>
-Raise the front of your tongue close to
-the hard palate. Release without a strong
-puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">q</td>
-<td class="ipa">[tɕʰ]</td>
-<td>
-Use the same tongue position as j, but
-release with a strong puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">x</td>
-<td class="ipa">[ɕ]</td>
-<td>
-Keep the front of your tongue high and
-produce a soft friction sound. It is not
-the English X sound.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">zh</td>
-<td class="ipa">[ʈʂ]</td>
-<td>
-Curl or draw the tongue tip slightly back.
-Release with little air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">ch</td>
-<td class="ipa">[ʈʂʰ]</td>
-<td>
-Use the zh tongue position, but release
-with a strong puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">sh</td>
-<td class="ipa">[ʂ]</td>
-<td>
-Draw the tongue tip back slightly and
-produce a continuous friction sound.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">r</td>
-<td class="ipa">[ɻ] ~ [ʐ]</td>
-<td>
-Use a tongue position similar to sh,
-but produce a voiced Mandarin r sound.
-It is not exactly English R.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">z</td>
-<td class="ipa">[ts]</td>
-<td>
-Touch the tongue near the upper front
-teeth and release into a short s-like sound.
-No strong puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">c</td>
-<td class="ipa">[tsʰ]</td>
-<td>
-Use the z position, but release with
-a strong puff of air.
-</td>
-</tr>
-
-<tr>
-<td class="pinyin">s</td>
-<td class="ipa">[s]</td>
-<td>
-Make a continuous s sound with the tongue
-close to the upper front teeth.
-</td>
-</tr>
-</table>
-
-<div class="note">
-<strong>Important: aspirated vs unaspirated</strong>
-
-<p>
-Mandarin distinguishes sounds using aspiration.
-This means the amount of air released matters.
-</p>
-
-<p>
-b and p are not simply English B and P.
-The same principle applies to d/t and g/k.
-</p>
-
-<p>
-Try holding a small piece of paper in front
-of your mouth. The aspirated sounds should
-move it more strongly.
-</p>
-</div>
-
-<h3>4. Y and W</h3>
-
-<p>
-You will also see y and w at the beginning
-of Pinyin syllables.
-They are generally spelling aids used when
-certain vowel finals appear without a
-consonant initial.
-</p>
-
-<table>
-<tr><th>Spelling</th><th>Underlying final</th><th>Example</th></tr>
-<tr><td>yī</td><td>i</td><td>一 — one</td></tr>
-<tr><td>wǔ</td><td>u</td><td>五 — five</td></tr>
-<tr><td>yǔ</td><td>ü</td><td>雨 — rain</td></tr>
-</table>
-
-<p>
-Y and W are not counted among the 21
-standard consonant initials in this chart.
-</p>
-
-</section>
-
-
-<!-- =====================================================
-     PART 1 CONTINUED: PINYIN FINALS, TONES & FIRST SENTENCE
-     Paste inside <main>, before </main>
-====================================================== -->
-
-<section class="lesson-section" id="pinyin-finals">
-
-  <h2>1. Understanding the sounds after the initials</h2>
-
-  <p>
-    A Pinyin syllable normally has an initial (the beginning sound),
-    a final (the vowel sound or vowel combination), and a tone.
-  </p>
-
-  <div class="lesson-example">
-    <div class="pinyin-large">q + i = qī</div>
-    <div class="character-large">七</div>
-    <p><strong>Meaning:</strong> Seven</p>
-    <p>
-      q = the beginning consonant. i = the vowel sound.
-      The mark above i tells you to use the first tone.
-    </p>
+<header><div class="wrap">
+  <h1>Chinese practice</h1>
+  <p id="status">Loading words…</p>
+  <input id="q" type="search" placeholder="Search a word, pinyin or English" aria-label="Search">
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="slow"> Slow voice</label>
+    <label class="opt"><input type="checkbox" id="hen"> Hide English</label>
+    <label class="opt"><input type="checkbox" id="hpy"> Hide pinyin</label>
   </div>
-
-  <h3>The six basic finals</h3>
-
-  <p>
-    Learn these carefully. They are the foundation for reading
-    many other Pinyin combinations.
-  </p>
-
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Final</th>
-          <th>Sound guidance</th>
-          <th>What to do with your mouth</th>
-          <th>Example</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>a</strong></td>
-          <td>Open "ah" sound</td>
-          <td>Open your mouth naturally; keep the tongue low.</td>
-          <td>mā 妈 — mother</td>
-        </tr>
-        <tr>
-          <td><strong>o</strong></td>
-          <td>Rounded back vowel</td>
-          <td>Round your lips; do not turn it into an English "oh" glide.</td>
-          <td>bō 波 — wave</td>
-        </tr>
-        <tr>
-          <td><strong>e</strong></td>
-          <td>Central/back vowel, [ɤ]</td>
-          <td>Keep the lips unrounded. It is not the English letter-name "ee".</td>
-          <td>hē 喝 — drink</td>
-        </tr>
-        <tr>
-          <td><strong>i</strong></td>
-          <td>Close "ee"-type vowel in many syllables</td>
-          <td>Spread the lips slightly and raise the front of the tongue.</td>
-          <td>mǐ 米 — rice</td>
-        </tr>
-        <tr>
-          <td><strong>u</strong></td>
-          <td>"oo"-type vowel</td>
-          <td>Round your lips and raise the back of the tongue.</td>
-          <td>wǔ 五 — five</td>
-        </tr>
-        <tr>
-          <td><strong>ü</strong></td>
-          <td>Front rounded vowel, [y]</td>
-          <td>Say an "ee"-type vowel while keeping your lips rounded.</td>
-          <td>yǔ 雨 — rain</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="important-note">
-    <strong>Important about ü:</strong>
-    First make the vowel in "ee". Keep your tongue in that position,
-    then round your lips as if you were going to say "oo".
-    Do not replace ü with ordinary u.
-  </div>
-
-  <h3>Compound finals</h3>
-
-  <p>
-    These combine vowel sounds. Read them as one smooth syllable,
-    not as two separate words.
-  </p>
-
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Final</th>
-          <th>Pronunciation guidance</th>
-          <th>Example</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>ai</strong></td><td>Starts open and moves towards the front vowel</td><td>ài 爱 — love</td></tr>
-        <tr><td><strong>ei</strong></td><td>Moves from a mid vowel towards the front</td><td>měi 美 — beautiful</td></tr>
-        <tr><td><strong>ao</strong></td><td>Starts open and moves towards a rounded vowel</td><td>hǎo 好 — good</td></tr>
-        <tr><td><strong>ou</strong></td><td>Moves from a mid vowel towards a rounded vowel</td><td>dōu 都 — all</td></tr>
-        <tr><td><strong>ia</strong></td><td>Front vowel moving into an open vowel</td><td>jiā 家 — home</td></tr>
-        <tr><td><strong>ie</strong></td><td>Front vowel moving into an open-mid vowel</td><td>xiè 谢 — thank</td></tr>
-        <tr><td><strong>iao</strong></td><td>One smooth three-part vowel movement</td><td>jiǎo 脚 — foot</td></tr>
-        <tr><td><strong>iu</strong></td><td>Written contraction of iou</td><td>liù 六 — six</td></tr>
-        <tr><td><strong>ua</strong></td><td>Rounded beginning moving into an open vowel</td><td>huā 花 — flower</td></tr>
-        <tr><td><strong>uo</strong></td><td>Rounded beginning moving into o</td><td>guó 国 — country</td></tr>
-        <tr><td><strong>uai</strong></td><td>One smooth glide from u towards ai</td><td>kuài 快 — fast</td></tr>
-        <tr><td><strong>ui</strong></td><td>Written contraction of uei</td><td>duì 对 — correct</td></tr>
-        <tr><td><strong>üe</strong></td><td>ü followed by e</td><td>yuè 月 — moon/month</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>Nasal finals: the ending matters</h3>
-
-  <p>
-    In these sounds, the final n or ng is part of the pronunciation.
-    Do not ignore it.
-  </p>
-
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Final</th>
-          <th>Sound guidance</th>
-          <th>Example</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>an</strong></td><td>Open vowel ending with n</td><td>nán 男 — man</td></tr>
-        <tr><td><strong>en</strong></td><td>Central vowel ending with n</td><td>mén 门 — door</td></tr>
-        <tr><td><strong>in</strong></td><td>Front vowel ending with n</td><td>xīn 新 — new</td></tr>
-        <tr><td><strong>un</strong></td><td>Written contraction of uen</td><td>lùn 论 — discuss</td></tr>
-        <tr><td><strong>ün</strong></td><td>ü followed by n</td><td>yún 云 — cloud</td></tr>
-        <tr><td><strong>ang</strong></td><td>Open/back vowel ending with ng</td><td>máng 忙 — busy</td></tr>
-        <tr><td><strong>eng</strong></td><td>Central/back vowel ending with ng</td><td>lěng 冷 — cold</td></tr>
-        <tr><td><strong>ing</strong></td><td>Front vowel ending with ng</td><td>míng 明 — bright</td></tr>
-        <tr><td><strong>ong</strong></td><td>Rounded vowel ending with ng</td><td>zhōng 中 — middle</td></tr>
-        <tr><td><strong>ian</strong></td><td>Front glide into the an ending</td><td>tiān 天 — sky</td></tr>
-        <tr><td><strong>iang</strong></td><td>Front glide into the ang ending</td><td>xiǎng 想 — think/want</td></tr>
-        <tr><td><strong>iong</strong></td><td>Rounded front beginning into ng ending</td><td>xiōng 兄 — older brother</td></tr>
-        <tr><td><strong>uan</strong></td><td>Rounded beginning into an</td><td>suān 酸 — sour</td></tr>
-        <tr><td><strong>uang</strong></td><td>Rounded beginning into ang</td><td>huáng 黄 — yellow</td></tr>
-        <tr><td><strong>üan</strong></td><td>ü followed by an</td><td>yuán 元 — unit/origin</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="important-note">
-    <strong>One spelling rule:</strong>
-    After j, q, x and y, the two dots on ü are usually omitted
-    when the spelling rules make the reading clear. For example,
-    ju, qu, xu and yu use the ü sound, not the ordinary u sound.
-    After n and l, the dots remain important: nü and nu are different.
-  </div>
-
-</section>
-
-
-<section class="lesson-section" id="pinyin-sound-groups">
-
-  <h2>2. The sounds you must not confuse</h2>
-
-  <p>
-    These are some of the most important pronunciation distinctions
-    in Mandarin. Practise them slowly before trying to speak quickly.
-  </p>
-
-  <div class="sound-card">
-    <h3>j, q and x</h3>
-    <p><strong>j</strong> — [tɕ]. A compact sound made with the tongue
-    near the front of the hard palate. No strong puff of air.</p>
-    <p><strong>q</strong> — [tɕʰ]. Similar tongue position to j, but
-    with a noticeable puff of air.</p>
-    <p><strong>x</strong> — [ɕ]. A soft hiss-like sound made with the
-    tongue close to the hard palate. Keep the tongue forward.</p>
-    <p>
-      Test the difference: jī 鸡 (chicken), qī 七 (seven),
-      xī 西 (west).
-    </p>
-  </div>
-
-  <div class="sound-card">
-    <h3>zh, ch, sh and r</h3>
-    <p>
-      These are the retroflex group. The tongue tip curls or draws
-      slightly back compared with the j, q, x group.
-    </p>
-    <p>
-      <strong>zh</strong> [ʈʂ] — unaspirated retroflex affricate.
-      <strong>ch</strong> [ʈʂʰ] — similar, with a puff of air.
-      <strong>sh</strong> [ʂ] — retroflex fricative.
-      <strong>r</strong> [ɻ] or [ʐ] — a Mandarin r sound; it is
-      not the same as a typical English r.
-    </p>
-    <p>
-      Compare: zhī 知, chī 吃, shī 师, rì 日.
-    </p>
-  </div>
-
-  <div class="sound-card">
-    <h3>z, c and s</h3>
-    <p>
-      These are made with the tongue nearer the teeth.
-      <strong>z</strong> [ts] has no strong puff of air;
-      <strong>c</strong> [tsʰ] has a strong puff;
-      <strong>s</strong> [s] is a hiss.
-    </p>
-    <p>Compare: zì 字, cì 次, sì 四.</p>
-  </div>
-
-  <div class="sound-card">
-    <h3>b/p, d/t and g/k</h3>
-    <p>
-      This distinction is especially important: Mandarin b, d and g
-      are generally unaspirated; p, t and k are aspirated.
-      It is not simply the same voiced/unvoiced distinction used
-      in English.
-    </p>
-    <p>
-      Hold a small piece of paper in front of your mouth.
-      Say p, t and k: you should feel a stronger burst of air than
-      with b, d and g.
-    </p>
-  </div>
-
-</section>
-
-
-<section class="lesson-section" id="mandarin-tones">
-
-  <h2>3. Mandarin tones — the meaning changes with the tone</h2>
-
-  <p>
-    A tone is part of the word. It is not decoration, and it is
-    not something to add after saying the word.
-  </p>
-
-  <p>
-    The same basic syllable can mean different things depending
-    on its tone.
-  </p>
-
-  <div class="tone-grid">
-
-    <div class="tone-card">
-      <div class="tone-number">1</div>
-      <div class="pinyin-large">mā</div>
-      <div class="character-large">妈</div>
-      <strong>Mother</strong>
-      <p>High and steady. Keep the pitch level; do not let it fall.</p>
-    </div>
-
-    <div class="tone-card">
-      <div class="tone-number">2</div>
-      <div class="pinyin-large">má</div>
-      <div class="character-large">麻</div>
-      <strong>Hemp</strong>
-      <p>Rising. Begin around your normal speaking pitch and move upward.</p>
-    </div>
-
-    <div class="tone-card">
-      <div class="tone-number">3</div>
-      <div class="pinyin-large">mǎ</div>
-      <div class="character-large">马</div>
-      <strong>Horse</strong>
-      <p>Low. When spoken alone carefully, it may dip and rise. In normal speech it is often simply low.</p>
-    </div>
-
-    <div class="tone-card">
-      <div class="tone-number">4</div>
-      <div class="pinyin-large">mà</div>
-      <div class="character-large">骂</div>
-      <strong>Scold</strong>
-      <p>Sharp falling tone. Start high and drop firmly.</p>
-    </div>
-
-    <div class="tone-card">
-      <div class="tone-number">5</div>
-      <div class="pinyin-large">ma</div>
-      <div class="character-large">吗</div>
-      <strong>Question particle</strong>
-      <p>Neutral tone. Short and light; its pitch depends on the tones around it.</p>
-    </div>
-
-  </div>
-
-  <h3>How to read the tone marks</h3>
-
-  <ul>
-    <li><strong>ā</strong> = first tone: high and level.</li>
-    <li><strong>á</strong> = second tone: rising.</li>
-    <li><strong>ǎ</strong> = third tone: low, with a dip-and-rise shape when fully pronounced alone.</li>
-    <li><strong>à</strong> = fourth tone: falling.</li>
-    <li><strong>a</strong> = neutral tone when no tone mark is written.</li>
-  </ul>
-
-  <h3>Important: third tone changes in connected speech</h3>
-
-  <p>
-    Two third-tone syllables together do not normally keep two
-    full dipping tones. The first one changes to a rising tone.
-  </p>
-
-  <div class="lesson-example">
-    <div class="pinyin-large">nǐ hǎo → ní hǎo</div>
-    <div class="character-large">你好</div>
-    <p><strong>Meaning:</strong> Hello</p>
-    <p>
-      The written Pinyin remains nǐ hǎo, but the first syllable
-      is spoken with a rising tone in this combination.
-    </p>
-  </div>
-
-  <p>
-    This is why you must learn tones in real words and sentences,
-    not only by memorising five separate tone shapes.
-  </p>
-
-</section>
-
-
-<section class="lesson-section" id="first-mandarin-sentence">
-
-  <h2>4. Your first sentence: My name is…</h2>
-
-  <p>
-    Let's start with a sentence you can actually use when
-    introducing yourself.
-  </p>
-
-  <div class="sentence-card">
-    <div class="sentence-meaning">My name is…</div>
-
-    <div class="sentence-pinyin">Wǒ jiào</div>
-    <div class="sentence-characters">我叫</div>
-
-    <p>
-      <strong>我</strong> = I / me<br>
-      <strong>叫</strong> = to be called
-    </p>
-
-    <div class="sentence-example">
-      <div class="sentence-pinyin">Wǒ jiào Prudence.</div>
-      <div class="sentence-characters">我叫 Prudence。</div>
-      <p>My name is Prudence.</p>
-    </div>
-  </div>
-
-  <h3>Read it one piece at a time</h3>
-
-  <ol>
-    <li><strong>Wǒ</strong> — 我 — I / me. The mark on ǒ indicates third tone.</li>
-    <li><strong>Jiào</strong> — 叫 — called. The mark on ào indicates fourth tone.</li>
-    <li><strong>Wǒ jiào…</strong> — 我叫… — My name is…</li>
-  </ol>
-
-  <p>
-    Do not pronounce the letter j using its English name.
-    It is the Mandarin j sound you learned above.
-    Keep the first syllable low and the second syllable sharply falling.
-  </p>
-
-  <h3>Another useful introduction</h3>
-
-  <div class="sentence-card">
-    <div class="sentence-meaning">Hello, my name is…</div>
-    <div class="sentence-pinyin">Nǐ hǎo, wǒ jiào Prudence.</div>
-    <div class="sentence-characters">你好，我叫 Prudence。</div>
-  </div>
-
-</section>
-
-
-<section class="lesson-section" id="real-pronunciation-practice">
-
-  <h2>5. Listen to real Mandarin pronunciation</h2>
-
-  <p>
-    Do not rely on the English descriptions above to perfect your
-    accent. Use recordings of Mandarin speakers, listen carefully,
-    and imitate the sound.
-  </p>
-
-  <div class="resource-card">
-    <h3>Full Pinyin chart with audio</h3>
-    <p>
-      Select individual initials, finals and complete syllables.
-      Listen to the same syllable in different tones.
-    </p>
-    <a href="https://goeastmandarin.com/pinyin-chart/"
-       target="_blank" rel="noopener">
-      Open GoEast Mandarin pronunciation chart
-    </a>
-  </div>
-
-  <div class="resource-card">
-    <h3>Initials and finals with audio</h3>
-    <p>
-      Practise the sound combinations and compare the different
-      Pinyin sounds.
-    </p>
-    <a href="https://chinesedict.com/learn/pinyin-initials-and-finals/"
-       target="_blank" rel="noopener">
-      Open ChineseDict pronunciation lessons
-    </a>
-  </div>
-
-  <div class="resource-card">
-    <h3>Complete syllable chart</h3>
-    <p>
-      Use this to check which initial and final combinations
-      actually exist in Mandarin.
-    </p>
-    <a href="https://zhongchinese.com/pinyin-chart/"
-       target="_blank" rel="noopener">
-      Open the interactive Pinyin chart
-    </a>
-  </div>
-
-  <h3>Your listening routine</h3>
-
-  <ol>
-    <li>Listen to one sound without speaking.</li>
-    <li>Listen again while watching the speaker's mouth if video is available.</li>
-    <li>Repeat it slowly, matching the sound and tone.</li>
-    <li>Listen to the recording again and compare your own voice.</li>
-    <li>Repeat until you can say it without thinking about the English comparison.</li>
-  </ol>
-
-  <div class="important-note">
-    <strong>My rule for this course:</strong>
-    The native-speaker recording is the pronunciation model.
-    IPA and mouth-position notes explain what you are hearing;
-    English approximations are never treated as exact.
-  </div>
-
-</section>
-
-
-<section class="lesson-section" id="part-one-practice">
-
-  <h2>6. Part 1 practice test</h2>
-
-  <p>Before moving on, make sure you can answer these without looking.</p>
-
-  <ol>
-    <li>What sound is q closest to, and what makes it different from j?</li>
-    <li>What is the difference between x and sh?</li>
-    <li>What does the mark in ǎ tell you?</li>
-    <li>What happens when two third-tone syllables occur together?</li>
-    <li>What does 我 mean?</li>
-    <li>What does 叫 mean?</li>
-    <li>How would you introduce yourself using Wǒ jiào?</li>
-  </ol>
-
-  <div class="lesson-example">
-    <h3>Your first speaking challenge</h3>
-    <p>Say these aloud, using the audio references:</p>
-    <p class="pinyin-large">mā · má · mǎ · mà</p>
-    <p class="pinyin-large">jī · qī · xī</p>
-    <p class="pinyin-large">zhī · chī · shī</p>
-    <p class="pinyin-large">Wǒ jiào…</p>
-    <p>
-      Aim for accurate sounds first. Speed comes later.
-    </p>
-  </div>
-
-</section>
-
-</main>
+  <p id="warn" hidden>No Chinese voice found on this device. Install one in your phone's text-to-speech settings (Mandarin, zh-CN), then reload.</p>
+</div></header>
+<main><div class="wrap">
+  <div id="list"></div>
+  <p id="empty" hidden>No words match your search.</p>
+</div></main>
+
+<script>
+// Your Google Sheet. It must be shared as "Anyone with the link can view".
+const SHEET_ID = "1R4Om0kK3GUKvpMvBgQ3yLFtkeOdok9u6dv-VtD-gNOQ";
+const SHEET_GID = 0;
+const SHEET_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
+
+// Shown if the sheet can't be loaded.
+const SAMPLE = [
+["你好","nǐ hǎo","hi"],["再见","zài jiàn","goodbye"],["对不起","duì bu qǐ","sorry"],["谢谢","xièxie","thank you"],
+["不客气","bú kèqi","you're welcome"],["早上好","zǎoshang hǎo","good morning"],["晚安","wǎn'ān","good night"],
+["你好吗","nǐ hǎo ma","how are you?"],["我很好","wǒ hěn hǎo","I'm very well"],["请问","qǐngwèn","excuse me, may I ask"],
+["我叫","wǒ jiào","my name is"],["我姓","wǒ xìng","my last name is"],["我是学生","wǒ shì xuésheng","I'm a student"],
+["你叫什么名字","nǐ jiào shénme míngzi","what's your name?"],["很高兴认识你","hěn gāoxìng rènshi nǐ","nice to meet you"],
+["我听不懂","wǒ tīng bu dǒng","I don't understand"],["请再说一遍","qǐng zài shuō yí biàn","please say it again"],
+["多少钱","duōshao qián","how much is it?"],["太贵了","tài guì le","too expensive"],
+["洗手间在哪里","xǐshǒujiān zài nǎlǐ","where is the restroom?"],["我迷路了","wǒ mílù le","I'm lost"],
+["我饿了","wǒ è le","I'm hungry"],["好吃","hǎochī","delicious"],["救命","jiùmìng","help! (emergency)"]
+];
+
+const $ = id => document.getElementById(id);
+const list = $("list"), statusEl = $("status"), warn = $("warn"), empty = $("empty");
+let words = [], voice = null, current = null;
+
+function parseCSV(t){
+  const rows=[]; let r=[], f="", q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===','){ r.push(f); f="" }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; r.push(f); rows.push(r); r=[]; f="" }
+    else f+=c;
+  }
+  if(f||r.length){ r.push(f); rows.push(r) }
+  return rows;
+}
+
+async function load(){
+  try{
+    const res = await fetch(SHEET_CSV);
+    const text = await res.text();
+    if(!res.ok || text.trim().startsWith("<")) throw new Error("not public");
+    words = parseCSV(text)
+      .map(r => [(r[0]||"").trim(), (r[1]||"").trim(), (r[2]||"").trim()])
+      .filter(r => r[0] && r[0] !== "CHARACTER");
+    if(!words.length) throw new Error("empty");
+    statusEl.textContent = `${words.length} words from your sheet. Tap a word to hear it.`;
+  }catch(e){
+    words = SAMPLE;
+    statusEl.textContent = "Showing sample words. Set your sheet to “Anyone with the link can view” to load all of them.";
+  }
+  render();
+}
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+function render(){
+  const q = norm($("q").value.trim());
+  const shown = words.filter(w => !q || w[0].includes(q) || norm(w[1]).includes(q) || norm(w[2]).includes(q));
+  list.innerHTML = "";
+  for(const [zh,py,en] of shown){
+    const b = document.createElement("button");
+    b.className = "row"; b.type = "button";
+    b.innerHTML = `<span class="zh"></span><span><span class="py"></span><span class="en"></span></span><span class="spk" aria-hidden="true">🔊</span>`;
+    b.querySelector(".zh").textContent = zh;
+    b.querySelector(".py").textContent = py;
+    b.querySelector(".en").textContent = en;
+    b.setAttribute("aria-label", `Play ${zh}, ${py}, ${en}`);
+    b.addEventListener("click", () => speak(zh, b));
+    list.appendChild(b);
+  }
+  empty.hidden = shown.length > 0;
+}
+
+function pickVoice(){
+  const v = speechSynthesis.getVoices();
+  voice = v.find(x => /^zh[-_]CN/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null;
+  warn.hidden = !(v.length && !voice);
+}
+
+function speak(text, btn){
+  if(!("speechSynthesis" in window)){ warn.textContent = "This browser can't play speech. Try Chrome or Safari."; warn.hidden = false; return }
+  speechSynthesis.cancel();
+  if(current) current.classList.remove("playing");
+  btn.classList.add("show","playing"); current = btn;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; if(voice) u.voice = voice;
+  u.rate = $("slow").checked ? 0.55 : 0.9;
+  u.onend = u.onerror = () => btn.classList.remove("playing");
+  speechSynthesis.speak(u);
+}
+
+$("q").addEventListener("input", render);
+$("hen").addEventListener("change", e => { document.body.classList.toggle("hide-en", e.target.checked); render() });
+$("hpy").addEventListener("change", e => { document.body.classList.toggle("hide-py", e.target.checked); render() });
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice) }
+load();
+</script>
 </body>
 </html>
