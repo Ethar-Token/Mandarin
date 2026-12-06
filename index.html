@@ -502,33 +502,112 @@ const lessons = {
 
 start: `
   <div class="lesson-kicker">WELCOME · LESSON 01</div>
-  <h2 class="lesson-title">Your Mandarin journey starts here 💜</h2>
-  <p class="lesson-intro">
-    Mandarin is spoken by millions of people around the world.
-    We'll learn it step by step, starting with sounds, pronunciation
-    and tones before building vocabulary and sentences.
-  </p>
+  <h2 class="lesson-title">Getting started with Mandarin</h2>
+  <p class="lesson-intro">Let's start with the basics. Before learning sentences, let's understand how Mandarin works and how to read its pronunciation.</p>
 
   <div class="lesson-card">
-    <h3>How our course works</h3>
-    <p>We will follow this order:</p>
-    <p>01. Understand Pinyin and how to read it.</p>
-    <p>02. Learn the four tones.</p>
-    <p>03. Understand how tones change in speech.</p>
-    <p>04. Learn numbers and counting.</p>
-    <p>05. Build everyday vocabulary.</p>
-    <p>06. Learn to construct sentences and conversations.</p>
+    <h3>First, what is Mandarin?</h3>
+    <p>Mandarin is a spoken language. Chinese characters are used for writing, while Pinyin helps us understand how to pronounce those characters.</p>
+    <p>Think of Pinyin as your pronunciation guide. You can learn to read it before memorising Chinese characters.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Meet your first Chinese character</h3>
+    <div class="lesson-example">
+      <div class="example-info">
+        <div class="example-chinese">你</div>
+        <div class="example-pinyin">nǐ</div>
+        <div class="example-meaning">You</div>
+      </div>
+      <button class="example-play" data-speak="你">🔊 Listen</button>
+    </div>
+    <p>This is one Chinese character. Its Pinyin is <strong>nǐ</strong>, and its meaning is <strong>you</strong>.</p>
+    <ul>
+      <li><strong>你</strong> — the Chinese character.</li>
+      <li><strong>nǐ</strong> — how you pronounce it.</li>
+      <li><strong>You</strong> — what it means in English.</li>
+    </ul>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Let's break Pinyin apart</h3>
+    <p>Look at the Pinyin <strong>nǐ</strong>. It has three parts:</p>
+    <div class="tone-grid">
+      <div class="tone-box">
+        <div class="tone-symbol">n</div>
+        <div class="tone-name">Initial</div>
+        <p>The starting consonant sound.</p>
+      </div>
+      <div class="tone-box">
+        <div class="tone-symbol">i</div>
+        <div class="tone-name">Final</div>
+        <p>The vowel sound that follows.</p>
+      </div>
+      <div class="tone-box">
+        <div class="tone-symbol">ˇ</div>
+        <div class="tone-name">Tone</div>
+        <p>The mark showing how your voice moves.</p>
+      </div>
+    </div>
+    <p>So, <strong>n + i + third tone = nǐ</strong>.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>One character, one syllable</h3>
+    <p>Let's meet another character:</p>
+    <div class="lesson-example">
+      <div class="example-info">
+        <div class="example-chinese">好</div>
+        <div class="example-pinyin">hǎo</div>
+        <div class="example-meaning">Good</div>
+      </div>
+      <button class="example-play" data-speak="好">🔊 Listen</button>
+    </div>
+    <p>Now put the two characters together:</p>
+    <div class="lesson-example">
+      <div class="example-info">
+        <div class="example-chinese">你好</div>
+        <div class="example-pinyin">nǐ hǎo</div>
+        <div class="example-meaning">Hello</div>
+      </div>
+      <button class="example-play" data-speak="你好">🔊 Listen</button>
+    </div>
+    <p>Each character represents a syllable. Together, <strong>你好</strong> means hello.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Your first three words</h3>
+    <div class="lesson-example">
+      <div class="example-info">
+        <div class="example-chinese">我</div>
+        <div class="example-pinyin">wǒ</div>
+        <div class="example-meaning">I / Me</div>
+      </div>
+      <button class="example-play" data-speak="我">🔊 Listen</button>
+    </div>
+    <div class="lesson-example">
+      <div class="example-info">
+        <div class="example-chinese">你</div>
+        <div class="example-pinyin">nǐ</div>
+        <div class="example-meaning">You</div>
+      </div>
+      <button class="example-play" data-speak="你">🔊 Listen</button>
+    </div>
+    <div class="lesson-example">
+      <div class="example-info">
+        <div class="example-chinese">好</div>
+        <div class="example-pinyin">hǎo</div>
+        <div class="example-meaning">Good</div>
+      </div>
+      <button class="example-play" data-speak="好">🔊 Listen</button>
+    </div>
   </div>
 
   <div class="lesson-note">
-    <strong>Our golden rule:</strong> Don't memorise words
-    without understanding how to pronounce them.
-    Pronunciation is part of learning Mandarin, not an extra.
+    <strong>Remember:</strong> Chinese characters show the written language. Pinyin helps you read and pronounce them. Tone marks are important because changing the tone can change a word's meaning.
   </div>
 
-  <button class="lesson-action" data-go="pinyin">
-    Start with Pinyin →
-  </button>
+  <button class="lesson-action" data-go="pinyin">Next: Learn Pinyin →</button>
 `,
 
 pinyin: `
