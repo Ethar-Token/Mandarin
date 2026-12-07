@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandarin quiz 2</title>
+<style>
+:root{--bg:#efe6fb;--panel:#faf6ff;--ink:#3b1f66;--muted:#7a62a3;--accent:#8a5fd6;--accent-ink:#fff;--line:#d8c6f1;--hi:#e2d0fa;--ok:#2e8b63;--okbg:#d9f2e6;--bad:#c2415a;--badbg:#fbe0e6}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1630;--panel:#2a1d40;--ink:#efe6fb;--muted:#b9a3dc;--accent:#a98aea;--accent-ink:#1f1630;--line:#43305f;--hi:#3a2a58;--ok:#5ad19b;--okbg:#1d3a30;--bad:#ff8aa0;--badbg:#44202c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{padding:16px 0 6px}
+.back{color:var(--accent);font-size:.9rem;text-decoration:none}
+h1{margin:6px 0 2px;font:700 1.5rem/1.2 Georgia,"Songti SC","Noto Serif SC",serif}
+#status{margin:0 0 12px;color:var(--muted);font-size:.85rem}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.lv{padding:9px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.2}
+.lv small{display:block;min-height:1em;color:var(--muted);font-size:.7rem;font-weight:400}
+.lv.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lv.on small{color:var(--accent-ink)}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:40px}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.bar{height:6px;margin:8px 0 16px;background:var(--hi);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.prompt{margin:0 0 6px;color:var(--muted)}
+.q{margin:0 0 16px;font-size:1.9rem;font-weight:600;word-break:break-word}
+.q.long{font-size:1.3rem}
+.opt{display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{padding:11px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--hi);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{min-height:1.4em;margin:12px 0 4px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.info{margin:0;color:var(--muted);font-size:.92rem}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.score{margin:4px 0;font-size:2.6rem;font-weight:700}
+ul.miss{padding-left:18px;color:var(--muted);font-size:.92rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← Mandarin with Me</a>
+    <h1>Mandarin quiz 2</h1>
+    <p id="status">Built from your lessons: pinyin, tones, tone changes, numbers, greetings and sentences. No characters here. Answers reset when you refresh.</p>
+  </header>
+  <nav id="levels" aria-label="Levels"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+// Fixed seed: same questions every time. Only your answers reset on refresh.
+let seed = 77;
+const rand = () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = (pool, ans, n=3) => shuffle(pool.filter(x=>x!==ans)).slice(0,n);
+const key = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/v/g,"u").replace(/[^a-z]/g,"");
+
+const TG = [["āēīōūǖ",1],["áéíóúǘ",2],["ǎěǐǒǔǚ",3],["àèìòùǜ",4]];
+const tone = s => { for(const c of s) for(const [g,n] of TG) if(g.includes(c)) return n; return 5; };
+const ROWS = ["āáǎà","ēéěè","īíǐì","ōóǒò","ūúǔù","ǖǘǚǜ"];
+const shift = (s,n) => [...s].map(c => { for(const r of ROWS){ if(r.includes(c)) return r[n-1]; } return c; }).join("");
+const TL4 = ["1st tone (flat)","2nd tone (rising)","3rd tone (dipping)","4th tone (falling)"];
+const TL5 = [...TL4,"Neutral tone (no mark)"];
+
+// MC question. fix = fixed option order (otherwise shuffled)
+const M = (prompt,q,ans,wrong,fix,info) => {
+  const o=[...new Set([ans,...wrong])].slice(0,4);
+  return {t:"mc",prompt,q,opts:fix?fix.filter(x=>o.includes(x)):shuffle(o),ans,info:info||""};
+};
+const T = (prompt,q,ans,info,kind) => ({t:"type",prompt,q,ans,info:info||"",kind:kind||"py"});
+const facts = (prompt,list,fix) => list.map(([q,a,w,i]) => M(prompt,q,a,w,fix,i));
+
+/* ---------- numbers ---------- */
+const D = ["líng","yī","èr","sān","sì","wǔ","liù","qī","bā","jiǔ"];
+const u100 = n => n<10 ? D[n] : n<20 ? "shí"+(n>10?" "+D[n-10]:"") : D[n/10|0]+" shí"+(n%10?" "+D[n%10]:"");
+const lead = (d,u) => (d===1?"yì":d===2?"liǎng":D[d])+" "+u;
+const hun = n => { const x=n/100|0, r=n%100; return lead(x,"bǎi")+(r?(r<10?" líng "+D[r]:" "+u100(r)):""); };
+const num = n => { if(n<100) return u100(n); if(n<1000) return hun(n); const x=n/1000|0, r=n%1000; return lead(x,"qiān")+(r?(r<100?" líng "+(r<10?D[r]:u100(r)):" "+hun(r)):""); };
+const fmt = n => n.toLocaleString("en-US");
+const okNum = c => c>=0 && c<10000 && !(c>=100 && c%100>=10 && c%100<20);
+const near = n => { const out=[], seen=new Set([n]); for(const c of shuffle([n+1,n-1,n+10,n-10,n+2,n-2,n*2,(n>>1)+1,n+100])) if(okNum(c)&&!seen.has(c)){ seen.add(c); out.push(c); } return out.slice(0,3); };
+
+/* ---------- vocabulary from the lessons (pinyin and English only) ---------- */
+const V = [
+["nǐ hǎo","hello","g"],["dàjiā hǎo","hello, everyone","g"],["zǎoshang hǎo","good morning","g"],["wǎnshang hǎo","good evening","g"],
+["nǐ hǎo ma","how are you?","g"],["wǒ hěn hǎo","I’m very well","g"],["wǒ hái hǎo","I’m okay","g"],["nǐ ne","and you?","g"],
+["xièxie","thank you","g"],["bú kèqi","you’re welcome","g"],["duìbuqǐ","I’m sorry","g"],["méi guānxi","it’s okay, no problem","g"],
+["zàijiàn","goodbye","g"],["hěn gāoxìng rènshi nǐ","nice to meet you","g"],["wǒ jiào","my name is","g"],["nǐ jiào shénme míngzi","what’s your name?","g"],
+["wǒ","I, me","p"],["nǐ","you","p"],["tā","he, she","p"],["wǒmen","we","p"],["nǐmen","you all","p"],["tāmen","they","p"],
+["shénme","what","q"],["shéi","who","q"],["nǎlǐ","where","q"],["shénme shíhou","when","q"],["wèishénme","why","q"],["zěnme","how","q"],
+["chī","to eat","v"],["hē","to drink","v"],["qù","to go","v"],["lái","to come","v"],["kàn","to look, watch, read","v"],["shuō","to speak, say","v"],
+["xuéxí","to study, learn","v"],["shuìjiào","to sleep","v"],["xǐhuan","to like","v"],["ài","to love","v"],["huì","can, know how to","v"],
+["xiǎng","want to, would like to","v"],["yào","want, need, will","v"],
+["hǎo","good","a"],["dà","big","a"],["xiǎo","small","a"],["piàoliang","beautiful","a"],["máng","busy","a"],["lěng","cold","a"],["rè","hot","a"],["kě'ài","cute","a"],
+["jīntiān","today","t"],["zuótiān","yesterday","t"],["míngtiān","tomorrow","t"],["xiànzài","now","t"],["zǎoshang","morning","t"],["wǎnshang","evening, night","t"],
+["jiā","home, family","l"],["xuéxiào","school","l"],["gōngsī","company, office","l"],["shāngdiàn","shop, store","l"],
+["hé","and","c"],["yīnwèi","because","c"],["suǒyǐ","so, therefore","c"],["dànshì","but, however","c"],["yě","also, too","c"],["dōu","all, both","c"],
+["qǐng","please","o"],["qǐngwèn","excuse me, may I ask?","o"],["qǐng bāng wǒ","please help me","o"],["bù","not, no","o"]
+];
+const others = e => shuffle(V.filter(x=>x!==e&&x[2]===e[2])).concat(shuffle(V.filter(x=>x[2]!==e[2])));
+
+/* ---------- build the ten levels ---------- */
+const NAMES = ["","Pinyin basics","Sounds","The four tones","Tone changes","Numbers","Words and phrases","Say it in pinyin","Number challenge","Tone numbers","Build sentences"];
+const L = [null];
+
+// Level 1: pinyin basics
+const IN = "b p m f d t n l g k h j q x zh ch sh r z c s".split(" ");
+const FI = "a o e i u ü ai ei ao ou ia ie ua uo üe an en in un ang eng ing ong".split(" ");
+const OF = ["An initial","A final"], N1 = "-n (tongue behind the upper teeth)", N2 = "-ng (back of the mouth)";
+L[1] = [
+  ...shuffle(IN).slice(0,10).map(x=>M(NAMES[1],`Initial or final: “${x}”?`,OF[0],[OF[1]],OF,`${x} is an initial`)),
+  ...shuffle(FI).slice(0,10).map(x=>M(NAMES[1],`Initial or final: “${x}”?`,OF[1],[OF[0]],OF,`${x} is a final`)),
+  ...["an","in","ang","ing","en","ong"].map(f=>M(NAMES[1],`The final “${f}” ends in…`,f.endsWith("ng")?N2:N1,[f.endsWith("ng")?N1:N2],[N1,N2])),
+  ...facts(NAMES[1],[
+    ["How many initials are in the usual Pinyin list?","21",["18","24","26"]],
+    ["How many simple finals (single vowels) are there?","6",["4","5","8"]],
+    ["Are y and w counted among the 21 initials?","No, they only help spell syllables",["Yes, both are","Only w is","Only y is"]],
+    ["After j, q and x, how is the ü sound written?","As u (the dots are dropped)",["As v","As uu","As ou"]]
+  ])
+];
+
+// Level 2: sounds
+const GR = [["The basic sounds (b p m f)","b p m f"],["Tongue-tip sounds (d t n l)","d t n l"],["Back-of-the-mouth sounds (g k h)","g k h"],["The j, q, x group","j q x"],["The curled-tongue group (zh ch sh r)","zh ch sh r"],["The z, c, s group","z c s"]];
+const GN = GR.map(g=>g[0]);
+L[2] = [
+  ...GR.flatMap(([name,s])=>s.split(" ").map(i=>M(NAMES[2],`Which group does “${i}” belong to?`,name,pick(GN,name),null,`${i} belongs to: ${name}`))),
+  ...facts(NAMES[2],[
+    ["Which initial is like the p in “spin” (no strong puff)?","b",["p","t","k"]],
+    ["Which initial has a strong puff of air, like the p in “pin”?","p",["b","d","g"]],
+    ["Which initial is like the t in “stop” (no strong puff)?","d",["t","b","k"]],
+    ["Which initial is like the k in “skill”?","g",["k","h","d"]],
+    ["Which initial sounds like “ch” in “cheese”, with the tongue forward?","q",["ch","zh","x"]],
+    ["Which initial is a soft “sh”, with the tongue forward?","x",["sh","s","j"]],
+    ["Which initial is like “ts” in “cats”, with a strong puff?","c",["z","s","ch"]],
+    ["Which initial is like “ship”, with the tongue curled back?","sh",["s","x","z"]],
+    ["Which soft, curled initial is a bit like the middle of “measure”?","r",["l","sh","zh"]]
+  ])
+];
+
+// Level 3: tones
+const S = {1:["tā","hē","chī","sān","jiā","bā"],2:["lái","shí","máng","yú","nián","míng"],3:["wǒ","nǐ","hǎo","shuǐ","xiǎo","lěng"],4:["qù","dà","rè","shì","sì","liù"]};
+const A3 = NAMES[3], ordn = ["","1st","2nd","3rd","4th"];
+L[3] = [
+  ...[1,2,3,4].flatMap(k=>S[k].slice(0,4).map(s=>M(A3,`What tone is “${s}”?`,TL4[k-1],TL4.filter(x=>x!==TL4[k-1]),TL4,`${s} is ${TL4[k-1]}`))),
+  ...[1,2,3,4].map(k=>M(A3,`Which syllable is ${ordn[k]} tone?`,S[k][4],[1,2,3,4].filter(x=>x!==k).map(x=>S[x][5]),null,`${S[k][4]} is ${TL4[k-1]}`)),
+  ...[["mā","mother"],["má","hemp"],["mǎ","horse"],["mà","scold"]].map(([p,e])=>M(A3,`What does “${p}” mean?`,e,["mother","hemp","horse","scold"].filter(x=>x!==e),null,`${p} = ${e}`)),
+  ...facts(A3,[
+    ["Which tone is high and level?",TL5[0],TL5.slice(1),"1st tone: steady and high"],
+    ["Which tone rises, like asking “huh?”",TL5[1],[TL5[0],TL5[2],TL5[3]]],
+    ["Which tone dips low?",TL5[2],[TL5[0],TL5[1],TL5[3]]],
+    ["Which tone starts high and drops sharply?",TL5[3],[TL5[0],TL5[1],TL5[2]]],
+    ["Which tone has no mark and is short and light?",TL5[4],TL5.slice(0,4)],
+    ["What does “ma” do at the end of “nǐ hǎo ma?”","Marks a yes-or-no question",["Means “mother”","Means “horse”","Means “good”"]]
+  ],TL5)
+];
+
+// Level 4: tone changes
+const A4 = NAMES[4];
+const bu = n => tone(n)===4 ? "bú" : "bù", yi = n => tone(n)===4 ? "yí" : "yì";
+L[4] = [
+  ...[["nǐ","hǎo"],["wǒ","yě"],["hěn","hǎo"],["wǒ","xiǎng"],["nǐ","yǒu"],["wǒ","zǒu"],["kě","yǐ"],["hǎo","jiǔ"]]
+    .map(([a,b])=>M(A4,`Said aloud, how does the first syllable of “${a} ${b}” sound?`,shift(a,2),[shift(a,1),shift(a,4),a],null,`${a} ${b} is said ${shift(a,2)} ${b}`)),
+  ...["shì","yào","duì","qù","rè","hǎo","chī","lái","xǐhuan","zhīdào"]
+    .map(n=>M(A4,`How is “bù” said before “${n}”?`,bu(n),["bù","bú"],["bù","bú"],`bù + ${n} is said ${bu(n)} ${n}`)),
+  ...["gè","tiān","nián","bēi","diǎn","wàn","qiān","bǎi","rén","kǒu"]
+    .map(n=>M(A4,`How is “yī” said before “${n}”?`,yi(n),["yī","yí","yì"],["yī","yí","yì"],`yī + ${n} is said ${yi(n)} ${n}`)),
+  ...facts(A4,[
+    ["When you count or say “yī” on its own, its tone is…","1st tone (yī)",["2nd tone (yí)","3rd tone (yǐ)","4th tone (yì)"]],
+    ["When three 3rd tones come together, what usually happens?","The first two often change to 2nd tones",["Nothing ever changes","All three become 4th tones","The last one is dropped"]]
+  ])
+];
+
+// Level 5: numbers
+const A5 = NAMES[5];
+const N5 = [3,7,12,15,18,20,24,31,40,47,56,63,70,88,99,100,105,120,200,250,345,500,1000,3500];
+const bigN = ["10","100","1,000","10,000","1,000,000"];
+L[5] = [
+  ...N5.map((n,i)=> i%2===0
+    ? M(A5,`How do you say ${fmt(n)}?`,num(n),near(n).map(num),null,`${fmt(n)} = ${num(n)}`)
+    : M(A5,`What number is “${num(n)}”?`,fmt(n),near(n).map(fmt),null,`${num(n)} = ${fmt(n)}`)),
+  ...[["shí","10"],["bǎi","100"],["qiān","1,000"],["wàn","10,000"]].map(([p,a])=>M(A5,`What number is “${p}”?`,a,pick(bigN,a),null,`${p} = ${a}`)),
+  M(A5,"How much is “yí yì”?","100,000,000",["10,000","1,000,000","1,000,000,000"],null,"yì = 100,000,000"),
+  M(A5,"How do you say 200?","liǎng bǎi",["èr bǎi"],null,"liǎng is used before bǎi, qiān and wàn")
+];
+
+// Level 6 and 7: words and phrases
+const VS = shuffle(V);
+L[6] = VS.slice(0,30).map((e,i)=> i%2===0
+  ? M(NAMES[6],`How do you say “${e[1]}”?`,e[0],others(e).slice(0,3).map(x=>x[0]),null,`${e[0]} = ${e[1]}`)
+  : M(NAMES[6],`What does “${e[0]}” mean?`,e[1],others(e).slice(0,3).map(x=>x[1]),null,`${e[0]} = ${e[1]}`));
+L[7] = VS.slice(30,60).map(e=>T("Type the pinyin (tone marks are optional)",e[1],e[0],`${e[0]} = ${e[1]}`));
+
+// Level 8: number challenge
+const MATH = [["4 + 5",9],["8 + 7",15],["12 + 9",21],["30 + 25",55],["6 × 3",18],["7 × 8",56],["20 − 6",14],["45 − 15",30],["9 × 5",45],["50 + 50",100]];
+L[8] = [
+  ...[5,13,19,26,41,58,72,95,130,408].map(n=>T("Type the number in pinyin",`How do you say ${fmt(n)}?`,num(n),`${fmt(n)} = ${num(n)}`)),
+  ...[6,14,29,36,53,69,81,97,140,609].map(n=>T("Type the number in digits",`What number is “${num(n)}”?`,String(n),`${num(n)} = ${fmt(n)}`,"num")),
+  ...MATH.map(([e,r])=>T("Do the math, then type the answer in pinyin",`${e} = ?`,num(r),`${e} = ${r}, which is ${num(r)}`))
+];
+
+// Level 9: tone numbers
+const A9 = "Type a tone number (1 to 4)";
+L[9] = [
+  ...["xièxie","gāoxìng","míngzi","zǎoshang","wǎnshang","piàoliang","xuéxí","shuìjiào","péngyou","lǎoshī","kāfēi","diànshì"]
+    .map(w=>T(A9,`What tone is the first syllable of “${w}”?`,String(tone(w)),`${w}: ${TL4[tone(w)-1]}`,"num")),
+  ...[["hěn","xiǎo"],["wǒ","hǎo"],["nǐ","zǒu"],["měi","hǎo"],["shuǐ","guǒ"],["yǒu","diǎn"]]
+    .map(([a,b])=>T(A9,`In “${a} ${b}”, which tone number is the first syllable said with?`,"2",`Two 3rd tones: the first becomes 2nd tone`,"num")),
+  ...["shì","hǎo","kuài","máng","tīng","zuò"]
+    .map(n=>T(A9,`Said aloud, which tone number does “bù” have before “${n}”?`,tone(n)===4?"2":"4",`bù + ${n} is said ${bu(n)} ${n}`,"num")),
+  ...["cì","zhāng","píng","běn","shàng","hé"]
+    .map(n=>T(A9,`Said aloud, which tone number does “yī” have before “${n}”?`,tone(n)===4?"2":"4",`yī + ${n} is said ${yi(n)} ${n}`,"num"))
+];
+
+// Level 10: build sentences
+const SJ = [["wǒ","I","I",0],["nǐ","you","You",0],["tā","she","She",1],["tā","he","He",1],["wǒmen","we","We",0],["tāmen","they","They",0]];
+const VB = [
+  ["hē","drink","drinks",[["shuǐ","water"],["chá","tea"],["kāfēi","coffee"]]],
+  ["chī","eat","eats",[["fàn","a meal"],["shuǐguǒ","fruit"]]],
+  ["kàn","watch","watches",[["diànshì","TV"]]],
+  ["xuéxí","study","studies",[["zhōngwén","Chinese"]]],
+  ["xǐhuan","like","likes",[["chá","tea"],["kāfēi","coffee"],["shuǐguǒ","fruit"],["zhōngwén","Chinese"]]],
+  ["qù","go to","goes to",[["xuéxiào","school"]]]
+];
+const C = shuffle(SJ.flatMap(s=>VB.flatMap(v=>v[3].map(o=>({s,v,o})))));
+const A10 = "Say it in Mandarin (type the pinyin)";
+const base = c => `${c.s[0]} ${c.v[0]} ${c.o[0]}`, verb = c => c.s[3] ? c.v[2] : c.v[1];
+const restQ = C.slice(22).filter(c=>c.s[0]!=="wǒ" && c.s[0]!=="wǒmen").slice(0,8);
+L[10] = [
+  ...C.slice(0,8).map(c=>T(A10,`${c.s[2]} ${verb(c)} ${c.o[1]}.`,base(c))),
+  ...C.slice(8,16).map(c=>T(A10,`${c.s[2]} ${c.s[3]?"doesn’t":"don’t"} ${c.v[1]} ${c.o[1]}.`,`${c.s[0]} bù ${c.v[0]} ${c.o[0]}`)),
+  ...C.slice(16,22).map((c,i)=>{ const tm=i%2?["míngtiān","Tomorrow"]:["jīntiān","Today"]; return T(A10,`${tm[1]}, ${c.s[1]} ${verb(c)} ${c.o[1]}.`,`${tm[0]} ${base(c)}`); }),
+  ...restQ.map(c=>T(A10,`${c.s[3]?"Does":"Do"} ${c.s[1]} ${c.v[1]} ${c.o[1]}?`,`${base(c)} ma`))
+];
+for(let n=1;n<=10;n++) L[n] = shuffle(L[n]);
+
+/* ---------- interface ---------- */
+let cur=1, view="q", st={};
+const init = n => st[n] || (st[n]={ans:[],i:0});
+const score = n => (st[n]?st[n].ans:[]).filter(a=>a&&a.ok).length;
+
+function drawLevels(){
+  const box=$("levels"); box.innerHTML="";
+  for(let n=1;n<=10;n++){
+    const total=L[n].length, done=st[n]?st[n].ans.filter(Boolean).length:0;
+    const b=h("button","lv"+(n===cur?" on":"")); b.type="button";
+    b.append(String(n), h("small","", done ? (done===total ? `${score(n)}/${total}` : `${done}/${total} done`) : ""));
+    b.setAttribute("aria-label",`Level ${n}, ${NAMES[n]}`);
+    b.onclick=()=>{ cur=n; view="q"; draw(); window.scrollTo({top:0}); };
+    box.appendChild(b);
+  }
+}
+
+function mark(val){
+  const s=init(cur), q=L[cur][s.i];
+  if(s.ans[s.i]) return;
+  const ok = q.t==="mc" ? val===q.ans : q.kind==="num" ? val.replace(/[\s,]/g,"")===q.ans : key(val)===key(q.ans);
+  s.ans[s.i]={val,ok};
+  draw();
+}
+
+function drawQ(){
+  const s=init(cur), qs=L[cur], q=qs[s.i], a=s.ans[s.i];
+  const main=$("main"); main.innerHTML="";
+  const card=h("div","card");
+  const meta=h("div","meta");
+  meta.append(h("span","",`Level ${cur} · ${NAMES[cur]}`), h("span","",`Q ${s.i+1}/${qs.length} · Score ${score(cur)}`));
+  const bar=h("div","bar"), fill=document.createElement("i"); fill.style.width=`${(s.i+1)/qs.length*100}%`; bar.appendChild(fill);
+  card.append(meta, bar, h("p","prompt",q.prompt), h("p","q"+(q.q.length>10?" long":""),q.q));
+
+  if(q.t==="mc"){
+    q.opts.forEach(o=>{
+      const b=h("button","opt",o); b.type="button";
+      if(a){
+        b.disabled=true;
+        if(o===q.ans){ b.classList.add("ok"); b.textContent="✓ "+o; }
+        else if(o===a.val){ b.classList.add("bad"); b.textContent="✗ "+o; }
+      } else b.onclick=()=>mark(o);
+      card.appendChild(b);
+    });
+  } else {
+    const row=h("div","row"), inp=document.createElement("input");
+    inp.type="text"; inp.autocomplete="off"; inp.autocapitalize="off"; inp.spellcheck=false;
+    inp.placeholder=q.kind==="num"?"Type a number":"Type your answer";
+    if(q.kind==="num") inp.inputMode="numeric";
+    inp.setAttribute("aria-label","Your answer");
+    const go=h("button","btn","Check"); go.type="button";
+    if(a){ inp.value=a.val; inp.disabled=true; go.disabled=true; }
+    const submit=()=>{ const v=inp.value; if(q.kind==="num" ? /\d/.test(v) : key(v)) mark(v); };
+    go.onclick=submit; inp.onkeydown=e=>{ if(e.key==="Enter") submit(); };
+    row.append(inp,go); card.appendChild(row);
+    if(!a) setTimeout(()=>inp.focus(),0);
+  }
+
+  const fb=h("p","fb"+(a?(a.ok?" ok":" bad"):""), a ? (a.ok?"✓ Correct":`✗ Correct answer: ${q.ans}`) : "");
+  fb.setAttribute("aria-live","polite"); card.appendChild(fb);
+  if(a && q.info) card.appendChild(h("p","info",q.info));
+
+  const last=s.i===qs.length-1, nav=h("div","nav");
+  const back=h("button","btn ghost","← Back"); back.type="button"; back.disabled=s.i===0; back.onclick=()=>{ s.i--; draw(); };
+  const next=h("button","btn",last?"See score →":"Next →"); next.type="button"; next.onclick=()=>{ if(last) view="r"; else s.i++; draw(); };
+  nav.append(back,next); card.appendChild(nav);
+  main.appendChild(card);
+}
+
+function drawResult(){
+  const s=init(cur), qs=L[cur], n=qs.length, sc=score(cur), done=s.ans.filter(Boolean).length, pct=Math.round(sc/n*100);
+  const msg = pct>=90?"Excellent! 🎉" : pct>=70?"Great work! 💜" : pct>=50?"Good start. Review the list below and try again." : "Keep going. Every round makes it stick.";
+  const main=$("main"); main.innerHTML="";
+  const card=h("div","card");
+  card.append(h("p","prompt",`Level ${cur} · ${NAMES[cur]}`), h("p","score",`${sc} / ${n}`),
+    h("p","info",`${pct}%${done<n?` · ${n-done} unanswered`:""}`), h("p","fb",msg));
+  const missed=qs.map((q,i)=>({q,a:s.ans[i]})).filter(x=>!x.a||!x.a.ok);
+  if(missed.length){
+    card.appendChild(h("p","prompt","To review:"));
+    const ul=h("ul","miss");
+    missed.forEach(x=>ul.appendChild(h("li","",x.q.info || `${x.q.q} → ${x.q.ans}`)));
+    card.appendChild(ul);
+  }
+  const nav=h("div","nav");
+  const rev=h("button","btn ghost","← Questions"); rev.type="button"; rev.onclick=()=>{ s.i=0; view="q"; draw(); };
+  const retry=h("button","btn ghost","Retry"); retry.type="button"; retry.onclick=()=>{ st[cur]={ans:[],i:0}; view="q"; draw(); };
+  nav.append(rev,retry);
+  if(cur<10){ const nx=h("button","btn","Next level →"); nx.type="button"; nx.onclick=()=>{ cur++; view="q"; draw(); window.scrollTo({top:0}); }; nav.appendChild(nx); }
+  card.appendChild(nav); main.appendChild(card);
+}
+
+function draw(){ drawLevels(); view==="r" ? drawResult() : drawQ(); }
+draw();
+</script>
+</body>
+</html>
