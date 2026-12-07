@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandarin quiz</title>
+<style>
+:root{--bg:#efe6fb;--panel:#faf6ff;--ink:#3b1f66;--muted:#7a62a3;--accent:#8a5fd6;--accent-ink:#fff;--line:#d8c6f1;--hi:#e2d0fa;--ok:#2e8b63;--okbg:#d9f2e6;--bad:#c2415a;--badbg:#fbe0e6}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1630;--panel:#2a1d40;--ink:#efe6fb;--muted:#b9a3dc;--accent:#a98aea;--accent-ink:#1f1630;--line:#43305f;--hi:#3a2a58;--ok:#5ad19b;--okbg:#1d3a30;--bad:#ff8aa0;--badbg:#44202c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{padding:16px 0 6px}
+.back{color:var(--accent);font-size:.9rem;text-decoration:none}
+h1{margin:6px 0 2px;font:700 1.5rem/1.2 Georgia,"Songti SC","Noto Serif SC",serif}
+#status{margin:0 0 12px;color:var(--muted);font-size:.85rem}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.lv{padding:9px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;line-height:1.2}
+.lv small{display:block;min-height:1em;color:var(--muted);font-size:.7rem;font-weight:400}
+.lv.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lv.on small{color:var(--accent-ink)}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:40px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.bar{height:6px;margin:8px 0 16px;background:var(--hi);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.prompt{margin:0 0 6px;color:var(--muted)}
+.q{margin:0 0 16px;font-size:1.9rem;font-weight:600;word-break:break-word}
+.q.long{font-size:1.3rem}
+.opt{display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{padding:11px 16px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--hi);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{min-height:1.4em;margin:12px 0 4px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.info{margin:0;color:var(--muted);font-size:.92rem}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.score{margin:4px 0;font-size:2.6rem;font-weight:700}
+ul.miss{padding-left:18px;color:var(--muted);font-size:.92rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← Mandarin with Me</a>
+    <h1>Mandarin quiz</h1>
+    <p id="status">Loading your words…</p>
+  </header>
+  <nav id="levels" aria-label="Levels"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+// Words come from your Google Sheet (shared as "Anyone with the link can view").
+const SHEET_ID = "1R4Om0kK3GUKvpMvBgQ3yLFtkeOdok9u6dv-VtD-gNOQ";
+const SHEET_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=0`;
+
+const $ = id => document.getElementById(id);
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+function parseCSV(t){
+  const rows=[]; let r=[], f="", q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===','){ r.push(f); f="" }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; r.push(f); rows.push(r); r=[]; f="" }
+    else f+=c;
+  }
+  if(f||r.length){ r.push(f); rows.push(r) }
+  return rows;
+}
+
+// Fixed seed: the same questions every time, so you can study them. Only your answers reset on refresh.
+let seed = 2026;
+const rand = () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+const strip = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const key = s => strip(s).replace(/v/g,"u").replace(/[^a-z]/g,"");   // tone marks, numbers, spaces optional
+const TG = [["āēīōūǖ",1],["áéíóúǘ",2],["ǎěǐǒǔǚ",3],["àèìòùǜ",4]];
+const tone = s => { for(const c of s) for(const [g,n] of TG) if(g.includes(c)) return n; return 5; };
+const TL = ["1st tone (flat)","2nd tone (rising)","3rd tone (dipping)","4th tone (falling)","Neutral tone (no mark)"];
+
+const F = { zh:e=>e.zh, py:e=>e.py, en:e=>e.en };
+const norm = (f,e) => f==="py" ? key(e.py) : F[f](e).toLowerCase();
+const P = {zhen:"What does this mean?",enzh:"Which characters mean this?",zhpy:"What is the pinyin?",enpy:"Which pinyin says this?",pyzh:"Which characters match this pinyin?",pyen:"What does this pinyin mean?"};
+const info = e => `${e.zh}  ·  ${e.py}  ·  ${e.en}`;
+
+function distract(pool,e,f){
+  const t=norm(f,e), L=F[f](e).length;
+  const c=pool.filter(x=>x!==e && norm(f,x)!==t);
+  const near=shuffle(c).sort((a,b)=>Math.abs(F[f](a).length-L)-Math.abs(F[f](b).length-L)).slice(0,10);
+  const out=[], seen=new Set([t]);
+  for(const x of shuffle(near)){ const k=norm(f,x); if(!seen.has(k)){ seen.add(k); out.push(x); } if(out.length===3) break; }
+  return out;
+}
+const mc = (e,a,b,pool) => ({t:"mc",prompt:P[a+b],q:F[a](e),opts:shuffle([e,...distract(pool,e,b)]).map(F[b]),ans:F[b](e),info:info(e)});
+const typed = (e,a) => ({t:"type",prompt:"Type the pinyin (tone marks are optional)",q:F[a](e),ans:e.py,info:info(e)});
+const toneQ = e => ({t:"mc",prompt:"What tone is the first syllable?",q:e.py,opts:TL,ans:TL[tone(e.py)-1],info:info(e)});
+
+const FACTS = [
+["How many tones does Mandarin have?","Four, plus a neutral tone",["Three","Five full tones","Seven"]],
+["Which tone is high and flat, like mā?","1st tone",["2nd tone","3rd tone","4th tone"]],
+["Which tone rises, like má?","2nd tone",["1st tone","3rd tone","4th tone"]],
+["Which tone dips down and up, like mǎ?","3rd tone",["1st tone","2nd tone","4th tone"]],
+["Which tone falls sharply, like mà?","4th tone",["1st tone","2nd tone","3rd tone"]],
+["In nǐ hǎo, two 3rd tones meet. The first is said as…","2nd tone",["1st tone","4th tone","Neutral tone"]],
+["不 (bù) changes to bú before…","a 4th-tone syllable",["a 1st-tone syllable","a 3rd-tone syllable","any neutral syllable"]],
+["In 一个 (yí ge), why is 一 said yí?","It comes before a 4th tone",["It comes before a 1st tone","It is always 2nd tone","It comes before a 3rd tone"]],
+["Which mark is the Chinese full stop?","。",[".","，","、"]],
+["Which mark is the Chinese comma?","，",["。","、","？"]],
+["Which mark separates items in a list?","、",["。","，","！"]],
+["How is the neutral tone written in pinyin?","No tone mark, said short and light",["With a flat line over the vowel","With a small circle","With two dots"]]
+];
+
+function build(all){
+  const sent = e => /[。？！，]/.test(e.zh) || e.zh.length>=5;
+  const W = shuffle(all.filter(e=>!sent(e))).sort((a,b)=>a.zh.length-b.zh.length);
+  const S = shuffle(all.filter(sent));
+  let w=0, s=0;
+  const nw = n => W.slice(w,w+=n), ns = n => S.slice(s,s+=n);
+  const mix = [["py","zh"],["py","en"],["zh","py"],["en","zh"]];
+  const lv = [null];
+  lv[1] = nw(30).map(e=>mc(e,"zh","en",W));
+  lv[2] = nw(30).map(e=>mc(e,"en","zh",W));
+  lv[3] = nw(30).map(e=>mc(e,"zh","py",W));
+  lv[4] = nw(30).map(e=>mc(e,"en","py",W));
+  lv[5] = nw(30).map((e,i)=>mc(e,...mix[i%4],W));
+  lv[6] = shuffle([
+    ...FACTS.map(f=>({t:"mc",prompt:"Pinyin, tones and punctuation",q:f[0],opts:shuffle([f[1],...f[2]]),ans:f[1],info:""})),
+    ...nw(6).map(toneQ),
+    ...ns(12).map((e,i)=>i%2 ? mc(e,"en","zh",S) : mc(e,"zh","en",S))
+  ]);
+  lv[7]  = nw(30).map(e=>typed(e,"zh"));
+  lv[8]  = nw(30).map(e=>typed(e,"en"));
+  lv[9]  = ns(30).map(e=>typed(e,"zh"));
+  lv[10] = ns(30).map(e=>typed(e,"en"));
+  return lv;
+}
+
+let LV=[], cur=1, view="q", st={};
+const init = n => st[n] || (st[n]={ans:[],i:0});
+const score = n => (st[n]?st[n].ans:[]).filter(a=>a&&a.ok).length;
+
+function drawLevels(){
+  const box=$("levels"); box.innerHTML="";
+  for(let n=1;n<=10;n++){
+    const total=LV[n].length, done=st[n]?st[n].ans.filter(Boolean).length:0;
+    const b=h("button","lv"+(n===cur?" on":"")); b.type="button";
+    b.append(String(n), h("small","", done ? (done===total ? `${score(n)}/${total}` : `${done}/${total} done`) : ""));
+    b.setAttribute("aria-label",`Level ${n}`);
+    b.onclick=()=>{ cur=n; view="q"; draw(); window.scrollTo({top:0}); };
+    box.appendChild(b);
+  }
+}
+
+function mark(val){
+  const s=init(cur), q=LV[cur][s.i];
+  if(s.ans[s.i]) return;
+  s.ans[s.i]={val, ok: q.t==="mc" ? val===q.ans : key(val)===key(q.ans)};
+  draw();
+}
+
+function drawQ(){
+  const s=init(cur), qs=LV[cur], q=qs[s.i], a=s.ans[s.i];
+  const main=$("main"); main.innerHTML="";
+  const card=h("div","card");
+  const meta=h("div","meta"); meta.append(h("span","",`Level ${cur} · Question ${s.i+1} of ${qs.length}`), h("span","",`Score ${score(cur)}`));
+  const bar=h("div","bar"), fill=document.createElement("i"); fill.style.width=`${(s.i+1)/qs.length*100}%`; bar.appendChild(fill);
+  card.append(meta, bar, h("p","prompt",q.prompt), h("p","q"+(q.q.length>10?" long":""),q.q));
+
+  if(q.t==="mc"){
+    q.opts.forEach(o=>{
+      const b=h("button","opt",o); b.type="button";
+      if(a){
+        b.disabled=true;
+        if(o===q.ans){ b.classList.add("ok"); b.textContent="✓ "+o; }
+        else if(o===a.val){ b.classList.add("bad"); b.textContent="✗ "+o; }
+      } else b.onclick=()=>mark(o);
+      card.appendChild(b);
+    });
+  } else {
+    const row=h("div","row"), inp=document.createElement("input");
+    inp.type="text"; inp.autocomplete="off"; inp.autocapitalize="off"; inp.spellcheck=false;
+    inp.placeholder="Type your answer"; inp.setAttribute("aria-label","Your answer");
+    const go=h("button","btn","Check"); go.type="button";
+    if(a){ inp.value=a.val; inp.disabled=true; go.disabled=true; }
+    const submit=()=>{ if(key(inp.value)) mark(inp.value); };
+    go.onclick=submit; inp.onkeydown=e=>{ if(e.key==="Enter") submit(); };
+    row.append(inp,go); card.appendChild(row);
+    if(!a) setTimeout(()=>inp.focus(),0);
+  }
+
+  const fb=h("p","fb"+(a?(a.ok?" ok":" bad"):""), a ? (a.ok?"✓ Correct":`✗ Correct answer: ${q.ans}`) : "");
+  fb.setAttribute("aria-live","polite"); card.appendChild(fb);
+  if(a && q.info) card.appendChild(h("p","info",q.info));
+
+  const last=s.i===qs.length-1, nav=h("div","nav");
+  const back=h("button","btn ghost","← Back"); back.type="button"; back.disabled=s.i===0; back.onclick=()=>{ s.i--; draw(); };
+  const next=h("button","btn",last?"See score →":"Next →"); next.type="button"; next.onclick=()=>{ if(last) view="r"; else s.i++; draw(); };
+  nav.append(back,next); card.appendChild(nav);
+  main.appendChild(card);
+}
+
+function drawResult(){
+  const s=init(cur), qs=LV[cur], n=qs.length, sc=score(cur), done=s.ans.filter(Boolean).length, pct=Math.round(sc/n*100);
+  const msg = pct>=90?"Excellent! 🎉" : pct>=70?"Great work! 💜" : pct>=50?"Good start. Review the list below and try again." : "Keep going. Every round makes it stick.";
+  const main=$("main"); main.innerHTML="";
+  const card=h("div","card");
+  card.append(h("p","prompt",`Level ${cur} score`), h("p","score",`${sc} / ${n}`),
+    h("p","info",`${pct}%${done<n?` · ${n-done} unanswered`:""}`), h("p","fb",msg));
+  const missed=qs.map((q,i)=>({q,a:s.ans[i]})).filter(x=>!x.a||!x.a.ok);
+  if(missed.length){
+    card.appendChild(h("p","prompt","To review:"));
+    const ul=h("ul","miss");
+    missed.forEach(x=>ul.appendChild(h("li","",x.q.info || `${x.q.q} → ${x.q.ans}`)));
+    card.appendChild(ul);
+  }
+  const nav=h("div","nav");
+  const rev=h("button","btn ghost","← Questions"); rev.type="button"; rev.onclick=()=>{ s.i=0; view="q"; draw(); };
+  const retry=h("button","btn ghost","Retry"); retry.type="button"; retry.onclick=()=>{ st[cur]={ans:[],i:0}; view="q"; draw(); };
+  nav.append(rev,retry);
+  if(cur<10){ const nx=h("button","btn","Next level →"); nx.type="button"; nx.onclick=()=>{ cur++; view="q"; draw(); window.scrollTo({top:0}); }; nav.appendChild(nx); }
+  card.appendChild(nav); main.appendChild(card);
+}
+
+function draw(){ drawLevels(); view==="r" ? drawResult() : drawQ(); }
+
+(async()=>{
+  try{
+    const res=await fetch(SHEET_CSV), text=await res.text();
+    if(!res.ok || text.trim().startsWith("<")) throw new Error("not public");
+    const seen=new Map();
+    parseCSV(text).forEach(r=>{
+      const e={zh:(r[0]||"").trim(),py:(r[1]||"").trim(),en:(r[2]||"").trim()};
+      if(e.zh && e.zh!=="CHARACTER" && e.py && e.en && !seen.has(e.zh)) seen.set(e.zh,e);
+    });
+    const all=[...seen.values()];
+    if(all.length<60) throw new Error("too few");
+    LV=build(all);
+    $("status").textContent=`${all.length} words and sentences from your sheet. Answers reset when you refresh.`;
+    draw();
+  }catch(err){
+    $("status").textContent="Couldn’t load your words. Check you’re online and that your sheet is shared as “Anyone with the link can view”, then refresh.";
+  }
+})();
+</script>
+</body>
+</html>
