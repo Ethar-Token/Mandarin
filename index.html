@@ -22,6 +22,22 @@ h1{margin:0;font:700 1.5rem/1.2 Georgia,"Songti SC","Noto Serif SC",serif;letter
 main{padding:8px 16px 48px}
 .row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}
 .row:hover{background:var(--hi)}
+
+.group-title{
+  margin:26px 0 8px;
+  padding:10px 12px;
+  background:var(--hi);
+  color:var(--accent);
+  border-radius:10px;
+  font-size:.85rem;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+
+.group-title:first-child{
+  margin-top:10px;
+}
+  
 .row.playing{background:var(--accent);color:var(--accent-ink)}
 .row.playing .py,.row.playing .en{color:var(--accent-ink)}
 .zh{font-size:1.6rem;min-width:3.2rem;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
@@ -438,42 +454,119 @@ function parseCSV(t){
   return rows;
 }
 
+
 async function load(){
   try{
     const res = await fetch(SHEET_CSV);
     const text = await res.text();
-    if(!res.ok || text.trim().startsWith("<")) throw new Error("not public");
-    words = parseCSV(text)
-      .map(r => [(r[0]||"").trim(), (r[1]||"").trim(), (r[2]||"").trim()])
-      .filter(r => r[0] && r[0] !== "CHARACTER");
+
+    if(!res.ok || text.trim().startsWith("<")){
+      throw new Error("not public");
+    }
+
+    const rows = parseCSV(text);
+
+    words = [];
+    let category = "";
+
+    rows.forEach(r => {
+      const zh = (r[0] || "").trim().replace(/\*\*/g,"");
+      const py = (r[1] || "").trim();
+      const en = (r[2] || "").trim();
+
+      // Skip completely empty rows
+      if(!zh && !py && !en) return;
+
+      // Skip the column headings
+      if(zh.toUpperCase() === "CHARACTER") return;
+
+      // A row with only column A filled is a category heading
+      if(zh && !py && !en){
+        category = zh;
+        return;
+      }
+
+      // Add actual vocabulary under its current category
+      if(zh && py){
+        words.push([zh, py, en, category]);
+      }
+    });
+
     if(!words.length) throw new Error("empty");
-    statusEl.textContent = `${words.length} words from your sheet. Tap a word to hear it.`;
+
+    statusEl.textContent =
+      `${words.length} vocabulary entries from your sheet. Tap a word to hear it.`;
+
   }catch(e){
     words = SAMPLE;
-    statusEl.textContent = "Showing sample words. Set your sheet to “Anyone with the link can view” to load all of them.";
+    statusEl.textContent =
+      "Showing sample words. Set your sheet to “Anyone with the link can view” to load all of them.";
   }
+
   render();
 }
 
+
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
 
 function render(){
   const q = norm($("q").value.trim());
-  const shown = words.filter(w => !q || w[0].includes(q) || norm(w[1]).includes(q) || norm(w[2]).includes(q));
+
+  const shown = words.filter(w =>
+    !q ||
+    w[0].includes(q) ||
+    norm(w[1]).includes(q) ||
+    norm(w[2]).includes(q) ||
+    norm(w[3] || "").includes(q)
+  );
+
   list.innerHTML = "";
-  for(const [zh,py,en] of shown){
+
+  let lastCategory = null;
+
+  for(const [zh,py,en,category] of shown){
+
+    // Display a category heading whenever the category changes
+    if(category && category !== lastCategory){
+      const heading = document.createElement("h2");
+      heading.className = "group-title";
+      heading.textContent = category;
+      list.appendChild(heading);
+    }
+
+    lastCategory = category;
+
     const b = document.createElement("button");
-    b.className = "row"; b.type = "button";
-    b.innerHTML = `<span class="zh"></span><span><span class="py"></span><span class="en"></span></span><span class="spk" aria-hidden="true">🔊</span>`;
+    b.className = "row";
+    b.type = "button";
+
+    b.innerHTML = `
+      <span class="zh"></span>
+      <span>
+        <span class="py"></span>
+        <span class="en"></span>
+      </span>
+      <span class="spk" aria-hidden="true">🔊</span>
+    `;
+
     b.querySelector(".zh").textContent = zh;
     b.querySelector(".py").textContent = py;
     b.querySelector(".en").textContent = en;
-    b.setAttribute("aria-label", `Play ${zh}, ${py}, ${en}`);
-    b.addEventListener("click", () => speak(zh, b));
+
+    b.setAttribute(
+      "aria-label",
+      `Play ${zh}, ${py}, ${en}`
+    );
+
+    b.addEventListener("click", () => speak(zh,b));
+
     list.appendChild(b);
   }
+
   empty.hidden = shown.length > 0;
 }
+
 
 function pickVoice(){
   const v = speechSynthesis.getVoices();
