@@ -515,7 +515,7 @@ async function load(){
     if(!words.length) throw new Error("empty");
 
     statusEl.textContent =
-      `${words.length} vocabulary entries from your sheet. Tap a word to hear it.`;
+      `${words.length} vocabulary entries. Tap a word to hear it.`;
 
   }catch(e){
     words = SAMPLE;
